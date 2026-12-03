@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ribeiras Coast Life · Passo Fundo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Questrial&family=Montserrat:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: apresentação de evento, elegante e com impacto; primeiro a Go, depois o projeto
+   IDEA: um filme em telas: cada slide entra como um corte de cinema, com fotos sempre vivas
+   PICTURE: fotos e renders oficiais do Ribeiras em tela cheia, mapa e montanha da Go
+   COLOUR and TYPE: azul-marinho profundo, creme e dourado; Montserrat leve e firme, Cormorant itálico nos destaques
+   LAYOUT: palco 16:9 de 1920×1080 que escala para qualquer tela */
+:root{--ink:#0B1626;--panel:#111f35;--gold:#c8ad7f;--gold2:#a98e63;--cream:#ece7d6;--mute:#9aa6b6;--line:rgba(200,173,127,.28)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#05090f;overflow:hidden;font-family:Montserrat,sans-serif;color:var(--cream)}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,.5));overflow:hidden;background:var(--ink)}
+.slide{position:absolute;inset:0;visibility:hidden;overflow:hidden;background:var(--ink);z-index:0}
+.slide.on{visibility:visible;z-index:2}
+.slide.prev{visibility:visible;z-index:1}
+.slide.prev .shot{transition:none}
+.slide.on[data-tr=fade]{animation:trFade 1s ease both}
+.slide.on[data-tr=zoom]{animation:trZoom 1.2s cubic-bezier(.2,.7,.2,1) both}
+.slide.on[data-tr=curtain]{animation:trCurtain 1.15s cubic-bezier(.77,0,.18,1) both}
+.slide.on[data-tr=wipe]{animation:trWipe 1.15s cubic-bezier(.77,0,.18,1) both}
+.slide.on[data-tr=iris]{animation:trIris 1.3s cubic-bezier(.65,0,.25,1) both}
+.slide.on[data-tr=rise]{animation:trRise 1.1s cubic-bezier(.77,0,.18,1) both}
+@keyframes trFade{from{opacity:0}}
+@keyframes trZoom{from{opacity:0;transform:scale(1.18);filter:blur(10px)}}
+@keyframes trCurtain{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes trWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes trIris{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@keyframes trRise{from{transform:translateY(100%)}}
+.abs{position:absolute}
+.bg,.shade{position:absolute;inset:0}
+.bg{background-size:cover;background-position:center}
+.on .kb{animation:kb 14s ease-out both}
+@keyframes kb{from{transform:scale(1.14)}to{transform:scale(1)}}
+.soft{opacity:.55;filter:saturate(.85)}
+/* entradas */
+.a{opacity:0;transform:translateY(28px)}
+.on .a{animation:rise 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0s) + .45s)}
+@keyframes rise{to{opacity:1;transform:none}}
+.f{opacity:0}.on .f{animation:fade 1.4s ease both;animation-delay:calc(var(--d,0s) + .45s)}
+@keyframes fade{to{opacity:1}}
+.ln{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
+.w{display:inline-block;transform:translateY(110%)}
+.on .w{animation:up 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0s) + .45s)}
+@keyframes up{to{transform:none}}
+.rv{clip-path:inset(0 0 100% 0)}
+.on .rv{animation:rv 1.3s cubic-bezier(.77,0,.18,1) both;animation-delay:calc(var(--d,0s) + .3s)}
+@keyframes rv{to{clip-path:inset(0 0 0 0)}}
+.rule{width:110px;height:2px;background:var(--gold)}
+.grow{transform:scaleX(0);transform-origin:left}.on .grow{animation:grow 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0s) + .45s)}
+@keyframes grow{to{transform:none}}
+/* tipografia */
+.kick{font-family:Montserrat,sans-serif;font-weight:600;font-size:22px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+.kick.cream{color:var(--mute);letter-spacing:.2em;font-size:20px;margin-top:14px}
+em{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;color:var(--gold);letter-spacing:0}
+.gold{color:var(--gold)}
+.display{font-family:Montserrat,sans-serif;font-weight:300;font-size:112px;line-height:1.02;letter-spacing:-.03em}
+.display em{font-size:1.12em}
+.lead{font-family:Montserrat,sans-serif;font-weight:400;font-size:28px;line-height:1.5;color:#d9d4c4}
+.mega{font-family:Montserrat,sans-serif;font-weight:200;font-size:120px;line-height:1;letter-spacing:-.04em;white-space:nowrap}
+.mega small{font-size:.38em;font-weight:500;color:var(--gold);letter-spacing:0}
+.tag{font-family:Montserrat,sans-serif;font-weight:300;font-size:46px;letter-spacing:.02em}
+/* go */
+.go{font-family:"Instrument Sans",sans-serif}
+.hello{font-family:"Instrument Sans",sans-serif;font-size:168px;line-height:1;font-weight:400;letter-spacing:-.045em}
+.hello b{font-weight:700}.dot{color:var(--gold2)}
+.logos{display:flex;align-items:center;gap:60px}.logos img{display:block}
+.lg{display:flex;flex-direction:column;gap:18px}.lgl{font-family:Montserrat,sans-serif;font-weight:600;font-size:18px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}.lgr{display:flex;align-items:center;gap:44px;height:104px}
+.sorte{font-weight:700;color:#fff}
+.vsep{width:1px;height:56px;background:rgba(236,231,214,.25)}
+.everest{position:absolute;inset:0;width:100%;height:100%;opacity:.16}
+.on .everest{animation:kb 16s ease-out both}
+.slogan{font-family:"Instrument Sans",sans-serif;font-weight:400;font-size:66px;line-height:1.1;letter-spacing:-.025em;color:#dfe4ec}
+.slogan b{font-weight:700;color:#fff}
+.stats{display:grid;grid-template-columns:400px 400px;gap:34px 60px}
+.stat{border-top:1px solid rgba(200,173,127,.35);padding-top:24px}
+.stat .n{font-size:80px;font-weight:600;letter-spacing:-.04em;line-height:1;white-space:nowrap;color:#fff}
+.stat .n small{color:var(--gold);font-size:38px;font-weight:500;letter-spacing:0}
+.stat .l{font-size:22px;color:var(--mute);margin-top:12px}
+.igl{display:inline-flex;align-items:center;gap:14px;font-family:Montserrat,sans-serif;font-weight:500;font-size:26px;color:var(--cream);letter-spacing:.02em}
+.ig{width:34px;height:34px;color:var(--gold)}
+
+.shade.rich{background:linear-gradient(90deg,rgba(5,12,24,.95) 0%,rgba(8,20,42,.88) 28%,rgba(12,32,62,.5) 52%,rgba(12,32,62,0) 72%),linear-gradient(0deg,rgba(5,12,24,.75) 0%,rgba(5,12,24,0) 42%)}
+/* slideshow */
+.show{position:absolute;inset:0}
+.shot{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;overflow:hidden}
+.shot.on{opacity:1}
+.shot i{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.12)}
+.shot.on i{animation:kb 7s ease-out both}
+.sdots{position:absolute;right:128px;bottom:64px;display:flex;gap:10px;z-index:3}
+.sdots b{width:34px;height:3px;background:rgba(236,231,214,.3);border-radius:2px;overflow:hidden;position:relative}
+.sdots b.on:after{content:"";position:absolute;inset:0;background:var(--gold);transform-origin:left;animation:bar 3s linear both}
+@keyframes bar{from{transform:scaleX(0)}}
+/* áreas */
+.abox{position:absolute;left:128px;bottom:120px;width:900px}
+.aname{font-family:Montserrat,sans-serif;font-weight:300;font-size:104px;line-height:1;letter-spacing:-.035em;margin-top:18px}
+.aname em{font-size:1.1em}
+.abig{font-family:Montserrat,sans-serif;font-weight:200;font-size:120px;line-height:1;letter-spacing:-.04em;margin-top:28px;color:#fff;display:flex;align-items:baseline;gap:20px}
+.abig small{font-size:22px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.abox .lead{margin-top:24px;width:820px;font-size:28px}
+.icons{display:grid;gap:18px 26px;margin-top:40px}
+.icons.c1{grid-template-columns:1fr;width:600px}.icons.c2{grid-template-columns:1fr 1fr}.icons.c3{grid-template-columns:1fr 1fr 1fr;width:1000px}
+.it{display:flex;align-items:center;gap:16px;background:rgba(8,20,40,.55);border:1px solid rgba(200,173,127,.28);border-radius:16px;padding:16px 18px;backdrop-filter:blur(8px)}
+.it svg{flex:none;width:44px;height:44px;fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.it span{font-size:21px;line-height:1.3;font-weight:500;color:#f1ede1}
+/* mapa 3D */
+.map3d{perspective:1800px}
+.tilt{width:100%;height:100%;transform:rotateX(50deg) rotateZ(-14deg) scale(1.05);transform-origin:50% 55%}
+.on .tilt{animation:tilt 2.2s cubic-bezier(.2,.7,.2,1) both,float 14s 2.2s ease-in-out infinite alternate}
+@keyframes tilt{from{transform:rotateX(0) rotateZ(0) scale(.92);opacity:0}}
+@keyframes float{to{transform:rotateX(46deg) rotateZ(-8deg) scale(1.08)}}
+.map3d svg{width:100%;height:100%;overflow:visible}
+.slab{fill:#0a1830}
+.st{fill:#15294a;stroke:rgba(170,200,240,.38);stroke-width:12;stroke-linejoin:round}
+.st.lit{fill:#5b5340;stroke:#E3CDAE}
+.st.cur{fill:#9a7f55;stroke:#f3e2c4;stroke-width:18}
+.ring{fill:none;stroke:#E3CDAE;stroke-width:10;transform-box:fill-box;transform-origin:center;animation:ping 2.4s ease-out infinite}
+@keyframes ping{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+.pin{fill:#E3CDAE;transform-box:fill-box;transform-origin:center;transform:scale(0)}
+.on .pin,.on .pf{animation:pop .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pop{to{transform:scale(1)}}
+.pf{fill:#fff;stroke:#c8ad7f;stroke-width:30;transform-box:fill-box;transform-origin:center;transform:scale(0);animation-delay:1.8s!important}
+.pfr{stroke:#fff;stroke-width:14}
+.pfbg{fill:rgba(8,18,34,.85);stroke:rgba(227,205,174,.7);stroke-width:8}
+.pflabel{fill:#fff;font-family:"Instrument Sans",sans-serif;font-weight:600}
+/* valores */
+.pfrom{display:block;font-family:Montserrat,sans-serif;font-weight:500;font-size:30px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.pval{display:block;font-family:Montserrat,sans-serif;font-weight:200;font-size:190px;letter-spacing:-.05em;line-height:1}
+.pval b{font-weight:600;color:#fff}
+.psize{font-family:Montserrat,sans-serif;font-weight:300;font-size:84px;letter-spacing:-.03em;margin-top:16px}
+.psize i{font-family:"Cormorant Garamond",serif;color:var(--gold);font-size:.9em}
+.types{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.tp{border:1px solid rgba(200,173,127,.4);border-radius:16px;background:rgba(10,24,46,.7);padding:28px 26px}
+.tp b{display:block;font-weight:600;font-size:22px;letter-spacing:.14em;text-transform:uppercase}
+.tp span{display:block;font-size:20px;color:var(--mute);margin-top:8px}
+.tp em{display:block;font-family:Montserrat,sans-serif;font-style:normal;font-weight:300;font-size:46px;color:var(--gold);margin-top:22px;letter-spacing:-.02em}
+.conds2{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.conds2 div{padding:30px 10px;text-align:center;border-left:1px solid var(--line)}
+.conds2 div:first-child{border-left:0}
+.conds2 b{display:block;font-weight:200;font-size:72px;letter-spacing:-.03em}
+.conds2 span{display:block;font-weight:600;font-size:17px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:12px}
+.conds2 .hl{background:linear-gradient(180deg,rgba(200,173,127,.22),rgba(200,173,127,.06))}
+.disc{font-size:18px;color:var(--mute)}
+.bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vload{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:22px;z-index:3;font:500 20px Montserrat,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--cream)}
+.vload[hidden],.vplay[hidden],.som[hidden]{display:none}
+.vload i{width:64px;height:64px;border-radius:50%;border:3px solid rgba(200,173,127,.25);border-top-color:var(--gold);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:150px;border-radius:50%;border:2px solid var(--cream);background:rgba(11,22,38,.45);backdrop-filter:blur(6px);cursor:pointer;z-index:3}
+.vplay:after{content:"";position:absolute;left:58px;top:45px;border-left:46px solid var(--cream);border-top:30px solid transparent;border-bottom:30px solid transparent}
+/* vídeo */
+.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.som{position:absolute;right:48px;top:44px;font:500 22px Montserrat,sans-serif;color:var(--cream);background:rgba(17,31,53,.85);border:1px solid var(--gold);padding:14px 26px;border-radius:40px;cursor:pointer;z-index:3}
+/* empresas */
+.cphoto{position:absolute;left:760px;top:0;right:0;bottom:0;overflow:hidden}
+.cphoto i,.hero i,.thumb i{position:absolute;inset:0;background-size:cover;background-position:center}
+.cfade{position:absolute;left:0;top:0;bottom:0;width:1240px;background:linear-gradient(90deg,var(--ink) 0%,var(--ink) 58%,rgba(11,22,38,0) 100%)}
+.cbox{position:absolute;left:128px;top:110px;width:820px}
+.ctitle{font-family:Montserrat,sans-serif;font-weight:300;font-size:62px;line-height:1.12;letter-spacing:-.02em;margin:18px 0 22px}
+.ctitle em{font-size:1.14em}
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;margin-top:34px}
+.case{border-top:1px solid var(--line);padding:18px 0 18px}
+.case b{display:block;font-weight:600;font-size:24px;color:#fff}
+.case span{display:block;font-size:20px;color:var(--mute);margin-top:6px}
+/* clubes */
+.hero{position:absolute;left:0;top:0;width:1130px;height:1080px;overflow:hidden}
+.cpanel{position:absolute;left:1130px;top:0;right:0;bottom:0;background:linear-gradient(180deg,#13233c,#0c1829);padding:100px 90px 0}
+.cname{font-family:Montserrat,sans-serif;font-weight:300;font-size:86px;line-height:1.02;letter-spacing:-.03em;margin-top:18px}
+.area{font-family:Montserrat,sans-serif;font-weight:200;font-size:54px;color:var(--gold);margin-top:14px;letter-spacing:-.02em}
+.cpanel .lead{font-size:25px;margin-top:22px}
+.feat{list-style:none;margin-top:26px}
+.feat li{font-size:24px;line-height:1.35;padding:12px 0 12px 28px;border-top:1px solid var(--line);position:relative;color:#e6e1d2}
+.feat li:before{content:"";position:absolute;left:0;top:22px;width:10px;height:2px;background:var(--gold)}
+.thumbs{position:absolute;left:90px;right:90px;bottom:70px;display:flex;gap:16px}
+.thumb{flex:1;height:170px;position:relative;overflow:hidden;border-radius:6px}
+.on .thumb i{animation:kb 12s ease-out both}
+/* destaques */
+.fbox{position:absolute;left:128px;top:170px;width:820px}
+.ftitle{font-family:Montserrat,sans-serif;font-weight:300;font-size:92px;line-height:1.04;letter-spacing:-.03em;margin-top:20px}
+.ftitle em{font-size:1.12em}
+.fbig{font-family:Montserrat,sans-serif;font-weight:200;font-size:130px;line-height:1;letter-spacing:-.04em;margin-top:40px;color:#fff}
+.fbig small{display:block;font-size:22px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-top:12px}
+.fbox .lead{margin-top:30px;width:760px}
+.chips{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.chips span,.pills span{font-size:20px;font-weight:500;letter-spacing:.04em;border:1px solid rgba(200,173,127,.6);border-radius:40px;padding:12px 24px;background:rgba(11,22,38,.45);backdrop-filter:blur(6px)}
+.pills{display:flex;gap:16px}.pills span{font-size:22px;letter-spacing:.2em;text-transform:uppercase}
+.golf{background:radial-gradient(900px 700px at 72% 52%,#1b3352 0%,var(--ink) 70%)}
+.topo{position:absolute;inset:0;width:100%;height:100%}
+.on .topo{animation:kb 16s ease-out both}
+.rows{margin-top:26px}
+.row{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:20px 0}
+.row b{font-weight:600;font-size:22px;letter-spacing:.2em;text-transform:uppercase}
+.row span{font-size:26px;color:var(--gold)}
+.note{font-size:24px;line-height:1.45;color:#d9d4c4;margin-top:26px;font-style:italic}
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:56px 60px}
+.g{border-top:1px solid var(--line);padding-top:22px}
+.g .mega{font-size:96px}
+.brand20{font-family:Montserrat,sans-serif;font-weight:200;font-size:230px;letter-spacing:-.04em;line-height:1}
+.giant{font-family:Montserrat,sans-serif;font-weight:200;font-size:230px;letter-spacing:-.05em;line-height:1}
+.conds{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.cd{border:1px solid rgba(200,173,127,.45);border-radius:14px;background:rgba(17,31,53,.7);padding:40px 10px;text-align:center}
+.cd b{display:block;font-weight:200;font-size:76px;letter-spacing:-.03em}
+.cd span{display:block;font-weight:600;font-size:18px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:18px}
+.quote{background:radial-gradient(1200px 800px at 30% 40%,#14294a 0%,#070e19 75%)}
+.qtext{font-family:Montserrat,sans-serif;font-weight:300;font-size:96px;line-height:1.1;letter-spacing:-.03em}
+.qtext em{font-size:1.15em}
+.qr{background:#f4f1e6;border-radius:28px;padding:34px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.qr svg{display:block;width:100%;height:100%}
+.reset,.reset *{animation:none!important}
+/* controles */
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:10px 14px;opacity:0;transition:opacity .4s;z-index:10;background:linear-gradient(transparent,rgba(5,8,14,.75))}
+#view:hover~#bar,#bar:hover,#bar:focus-within,body.touch #bar{opacity:1}
+#bar button{font:500 14px Montserrat,sans-serif;color:var(--cream);background:rgba(17,31,53,.85);border:1px solid rgba(200,173,127,.5);border-radius:6px;min-width:44px;height:40px;padding:0 12px;cursor:pointer}
+#bar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#num{font-size:14px;min-width:74px;text-align:center}
+#prog{position:fixed;left:0;top:0;height:3px;background:var(--gold);z-index:11;transition:width .6s}
+#menu{position:fixed;right:14px;bottom:62px;width:min(360px,90vw);max-height:70vh;overflow:auto;background:rgba(12,20,34,.96);border:1px solid rgba(200,173,127,.4);border-radius:8px;padding:8px;display:none;z-index:12}
+#menu.open{display:block}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--cream);font:14px Montserrat,sans-serif;padding:9px 10px;border-radius:5px;cursor:pointer}
+#menu button:hover,#menu button.cur{background:rgba(200,173,127,.18)}
+#menu b{color:var(--gold);font-weight:500;display:inline-block;width:30px}
+@media (prefers-reduced-motion:reduce){.on .tilt,.ring,.shot.on i,.sdots b.on:after{animation:none!important}.slide.on,.a,.f,.w,.rv,.grow,.on .kb,.on .thumb i,.on .everest,.on .topo{animation:none!important;opacity:1;transform:none;clip-path:none}.pin,.pf{transform:none}.arc{opacity:.55}.pflabel{opacity:1}}
+
+/* passo a passo (suspense) */
+.st{opacity:0;transform:translateY(36px) scale(.985);filter:blur(12px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1),filter 1s ease;transition-delay:var(--sd,0s)}
+.st.in{opacity:1;transform:none;filter:none}
+.reset .st{transition:none}
+.teaser{font-family:Montserrat,sans-serif;font-weight:200;font-size:108px;line-height:1.08;letter-spacing:-.035em;opacity:0;transition:opacity .7s ease,filter .7s ease,transform .7s ease}
+.on .teaser{animation:fade 1.2s ease both;animation-delay:.5s}
+.teaser.out{opacity:0!important;filter:blur(14px);transform:translateY(-30px);animation:none!important}
+.teaser em{font-size:1.08em}
+#stp{display:flex;gap:7px;align-items:center;margin-left:14px}#stp b{width:7px;height:7px;border-radius:50%;background:rgba(236,231,214,.25)}#stp b.on{background:var(--gold)}
+.megap{font-family:Montserrat,sans-serif;font-weight:200;font-size:300px;line-height:.9;letter-spacing:-.06em;color:var(--cream);margin-top:10px}
+.megap b{font-weight:300;color:#fff}
+.cap{font-family:Montserrat,sans-serif;font-weight:500;font-size:24px;letter-spacing:.2em;text-transform:uppercase;color:var(--cream);margin-top:22px;line-height:1.5}
+.pace{font-size:30px;color:var(--gold);margin-top:20px}.pace i{font-style:normal;margin:0 14px;opacity:.6}
+.frule{display:block;width:110px;height:2px;background:var(--gold);margin-bottom:28px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:56px 70px}
+.fact b{display:block;font-family:Montserrat,sans-serif;font-weight:300;font-size:76px;letter-spacing:-.03em;line-height:1;color:#fff}
+.fact span{display:block;font-weight:600;font-size:20px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-top:18px;line-height:1.55}
+.blbox{display:grid;grid-template-columns:1.5fr 1fr 1fr;align-items:center;border:1px solid rgba(200,173,127,.5);border-radius:20px;background:linear-gradient(100deg,rgba(200,173,127,.2),rgba(10,24,46,.75) 55%);padding:34px 48px;gap:40px}
+.blv{font-family:Montserrat,sans-serif;font-weight:200;font-size:110px;letter-spacing:-.04em;line-height:1;margin-top:10px}.blv b{font-weight:500;color:#fff}
+.blbox .cap{font-size:17px;margin-top:12px}
+.bli{border-left:1px solid var(--line);padding-left:36px}.bli b{display:block;font-weight:400;font-size:40px;color:#fff}.bli span{display:block;font-weight:600;font-size:17px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:14px;line-height:1.6}
+.lib{font-size:46px;font-weight:300;color:#fff}
+.chbox{border:1px solid rgba(200,173,127,.45);border-radius:22px;background:rgba(10,24,46,.82);padding:44px 56px 30px;box-shadow:0 40px 90px rgba(0,0,0,.45)}
+.chtot{text-align:center;font-family:Montserrat,sans-serif;font-weight:200;font-size:120px;letter-spacing:-.04em;line-height:1;margin-top:22px}.chtot b{font-weight:500;color:#fff}
+.chl{margin-top:34px}
+.chq{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:24px 0}
+.chq b{font-family:Montserrat,sans-serif;font-weight:300;font-size:56px;letter-spacing:-.02em;color:#fff}.chq span{font-weight:600;font-size:20px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.carp{position:absolute;left:960px;top:0;width:960px;height:1080px;background:#dedbd8;overflow:hidden}
+.carp img{position:absolute;right:0;top:300px;width:1180px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(90deg,transparent 4%,#000 30%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(90deg,transparent 4%,#000 30%);mask-composite:intersect;transform:scale(1.08);transition:transform 2.6s cubic-bezier(.2,.8,.2,1)}
+.carp.in img{transform:scale(1)}
+.carp:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#dedbd8 0,rgba(222,219,216,0) 22%);z-index:1}
+.car{font-family:Montserrat,sans-serif;font-weight:200;font-size:150px;letter-spacing:-.04em;line-height:1;color:#fff;margin-top:6px}.car b{font-weight:500}
+.ptitle{font-family:Montserrat,sans-serif;font-weight:300;font-size:84px;letter-spacing:-.03em;margin-top:18px}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end}
+.pcol{display:flex;flex-direction:column;align-items:stretch;text-align:center}
+.plab b{display:block;font-family:Montserrat,sans-serif;font-weight:300;font-size:70px;letter-spacing:-.03em;color:#fff}.plab span{display:block;font-weight:600;font-size:22px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:10px 0 28px}
+.pbar{border:1px solid rgba(200,173,127,.4);background:rgba(16,34,62,.85);transform-origin:bottom;transform:scaleY(0);filter:none}
+.pbar.in{transform:scaleY(1)}
+.pbar i{display:block;font-style:normal;font-family:Montserrat,sans-serif;font-size:56px;font-weight:300;color:var(--gold);padding-top:30px}
+.p1 .pbar{height:400px;background:linear-gradient(180deg,#efe9d6,#d8cfb4);border-color:#efe9d6;box-shadow:0 0 120px rgba(200,173,127,.35)}.p1 .pbar i{color:var(--ink);font-size:72px}
+.p2 .pbar{height:280px}.p3 .pbar{height:190px}
+.p1 .plab b{font-size:84px;white-space:nowrap}.plab b{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.st,.teaser{transition:none!important}.pbar{transform:none}}
+</style>
+</head>
+<body>
+<div id="view"><div id="stage">
+<section class="slide go" data-t="Bom dia, Passo Fundo" data-tr="fade">
+ <div class="bg kb" style="background-image:url(img2/capa-ribeiras.jpg);background-position:center 40%"></div>
+ <div class="shade" style="background:linear-gradient(90deg,rgba(6,14,28,.94) 0%,rgba(8,20,42,.82) 30%,rgba(12,32,62,.4) 58%,rgba(12,32,62,.1) 80%),linear-gradient(0deg,rgba(6,14,28,.85) 0%,rgba(6,14,28,0) 40%)"></div>
+ <h1 class="abs hello" style="left:128px;top:300px"><span class="ln"><span class="w" style="--d:.2s">Bom dia,</span></span><br><span class="ln"><b class="w" style="--d:.45s">Passo Fundo<span class="dot">.</span></b></span></h1>
+ <div class="abs rule grow" style="left:132px;top:700px;--d:.9s"></div>
+ <div class="abs logos f" style="left:128px;top:820px;align-items:flex-end;--d:1.1s">
+  <div class="lg"><span class="lgl">Idealizadoras</span><div class="lgr"><img src="rdimer.svg" alt="R Dimer" style="width:250px"><img src="bloque-white.png" alt="Bloque" style="width:150px"></div></div>
+  <span class="vsep" style="height:104px"></span>
+  <div class="lg"><span class="lgl">Originadora</span><div class="lgr"><img src="go-white.png" alt="Go Company 360°" style="width:290px"></div></div>
+ </div>
+</section>
+<section class="slide company" data-t="R Dimer" data-tr="wipe">
+ <div class="cphoto rv"><i class="kb" style="background-image:url(img/bg-escala.jpg);background-position:72% center"></i></div>
+ <div class="cfade"></div>
+ <div class="cbox">
+  <img class="a" src="rdimer.svg" alt="R Dimer" style="width:330px;display:block">
+  <div class="kick a" style="--d:.15s;margin-top:40px">Idealizadora · Torres/RS</div>
+  <h2 class="ctitle a" style="--d:.25s">Há 15 anos assinando <em>os endereços mais desejados</em> de Torres.</h2>
+  <p class="lead a" style="--d:.4s">Incorporadora e construtora de alto padrão, com arquitetura autoral entre o rio, as dunas e o mar.</p>
+  <div class="cases"><div class="case a" style="--d:0.60s"><b>Legend</b><span>4 suítes · 221 a 465 m² · em obra</span></div><div class="case a" style="--d:0.68s"><b>Casa Nammos</b><span>Frente mar · entrega dez/2028</span></div><div class="case a" style="--d:0.76s"><b>Casa Ferrari</b><span>Frente mar · entrega mar/2029</span></div><div class="case a" style="--d:0.84s"><b>Dall'Acqua</b><span>1 a 4 suítes · 94 a 405 m²</span></div><div class="case a" style="--d:0.92s"><b>Oceano Home Resort</b><span>Praia Grande · 2 a 3 suítes</span></div><div class="case a" style="--d:1.00s"><b>Reserve</b><span>Prainha · casas de 3 a 4 suítes</span></div></div>
+  <div class="a" style="--d:1.1s;margin-top:34px"><span class="igl"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor"/></svg>@rdimerconstrutora</span></div>
+ </div>
+</section>
+<section class="slide company" data-t="Bloque" data-tr="wipe">
+ <div class="cphoto rv"><i class="kb" style="background-image:url(img/bg-caminho.jpg);background-position:center 60%"></i></div>
+ <div class="cfade"></div>
+ <div class="cbox">
+  <img class="a" src="bloque-white.png" alt="Bloque" style="width:150px;display:block">
+  <div class="kick a" style="--d:.15s;margin-top:40px">Idealizadora · Taquara/RS</div>
+  <h2 class="ctitle a" style="--d:.25s">Urbanismo que <em>resgata a ideia de bairro</em>.</h2>
+  <p class="lead a" style="--d:.4s">Mais de uma década criando loteamentos, bairros planejados e edifícios no Sul do Brasil, de ponta a ponta.</p>
+  <div class="cases"><div class="case a" style="--d:0.60s"><b>Multiparque Nova Hartz</b><span>100% reservado em 1h20</span></div><div class="case a" style="--d:0.68s"><b>Multiparque Igrejinha</b><span>Esgotado no lançamento · entregue</span></div><div class="case a" style="--d:0.76s"><b>Multiparque Taquara</b><span>197 lotes · em lançamento</span></div><div class="case a" style="--d:0.84s"><b>Liverpool · Gramado</b><span>Bloque Collection · alto padrão</span></div><div class="case a" style="--d:0.92s"><b>Barão de Teffé</b><span>Porto Alegre · entregue</span></div><div class="case a" style="--d:1.00s"><b>Monte Felice e Highland House</b><span>Gramado · entregues</span></div></div>
+  <div class="a" style="--d:1.1s;margin-top:34px"><span class="igl"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor"/></svg>@bloqueoficial</span></div>
+ </div>
+</section>
+<section class="slide go s2" data-t="Go Company 360°" data-tr="rise">
+ <svg class="everest" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd8e6"/><stop offset=".55" stop-color="#5a6e8c"/><stop offset="1" stop-color="#0E1B2E"/></linearGradient><linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa1bb"/><stop offset="1" stop-color="#0E1B2E"/></linearGradient></defs>
+<path fill="url(#mg2)" d="M0 760 L180 640 L300 690 L460 560 L560 610 L700 500 L820 560 L940 470 L1080 560 L1200 500 L1330 590 L1480 520 L1640 610 L1780 560 L1920 620 L1920 1080 L0 1080Z" opacity=".55"/>
+<path fill="url(#mg)" d="M380 1080 L760 560 L860 610 L1010 330 L1080 400 L1130 260 L1190 340 L1260 300 L1420 520 L1520 480 L1760 760 L1920 820 L1920 1080Z"/>
+<path fill="#eef2f8" d="M1130 260 L1190 340 L1160 360 L1140 330 L1110 370 L1080 400 L1050 390 L1010 330Z M1190 340 L1260 300 L1300 360 L1240 380Z" opacity=".9"/>
+<path fill="none" stroke="#eef2f8" stroke-width="3" opacity=".5" d="M1130 260 L1120 420 L1150 560 M1010 330 L980 470 M1260 300 L1300 470"/></svg>
+ <div class="abs map3d" style="left:930px;top:40px;width:1000px;height:1000px"><div class="tilt"><svg viewBox="-1299 -10151 11450 11930" aria-label="Mapa do Brasil com as cidades onde a Go Company atua"><path class="slab" d="M2952 -8874L2936 -9013L2864 -9133L2911 -9388L2997 -9477L2943 -9546L2954 -9603L2826 -9641L2874 -9800L2810 -9851L2682 -9837L2698 -9750L2586 -9644L2507 -9647L2431 -9570L2097 -9510L2100 -9409L2049 -9382L1952 -9484L1754 -9475L1719 -9533L1528 -9582L1695 -9395L1736 -9078L1920 -9063L1919 -9011L1749 -8934L1725 -8846L1637 -8775L1633 -8807L1430 -8701L1342 -8578L1311 -8568L1305 -8659L1145 -8590L945 -8730L892 -8716L878 -8869L789 -8992L633 -8882L577 -8956L554 -8905L586 -8874L114 -8874L114 -8688L271 -8681L313 -8569L211 -8592L57 -8552L52 -8347L175 -8237L241 -8043L88 -7140L28 -7131L-2 -7180L-92 -7193L-184 -7114L-489 -7043L-720 -6883L-738 -6713L-799 -6603L-767 -6500L-937 -6356L-918 -6239L-999 -6165L-911 -6097L-927 -6048L-852 -5928L-691 -5757L-750 -5630L-499 -5605L-461 -5471L-240 -5483L-11 -5661L-19 -5204L320 -5244L536 -5204L622 -5247L672 -5329L775 -5332L1060 -5568L1317 -5623L1352 -5601L1410 -5639L1418 -5231L1535 -4998L1682 -4929L1704 -4874L1906 -4877L1979 -4826L2066 -4833L2142 -4741L2316 -4711L2407 -4598L2624 -4623L2782 -4534L2846 -4174L2763 -4171L2859 -4061L2881 -3861L3374 -3855L3339 -3744L3369 -3582L3528 -3506L3595 -3332L3556 -3092L3453 -2899L3524 -2831L3447 -2778L3541 -2561L3505 -2259L3802 -2195L3910 -2257L4082 -2171L4180 -1732L4296 -1735L4373 -1781L4474 -1713L4469 -1546L4499 -1528L4436 -1448L4465 -1435L4441 -1393L4494 -1386L4422 -1367L4385 -1290L4509 -1311L4559 -1275L4621 -1100L4576 -849L4314 -720L4283 -660L4100 -549L4117 -501L4084 -517L4043 -475L3665 3L3762 30L3793 -22L3852 -24L4054 165L4055 244L4155 177L4235 282L4395 348L4590 508L4619 589L4731 679L4854 546L4868 658L4833 735L4742 718L4662 838L4643 953L4681 979L4859 803L4988 545L4955 465L5032 307L5148 246L5214 47L5193 -51L5279 70L5356 5L5371 41L5353 86L5334 49L5320 170L5217 244L5193 354L5081 443L4999 445L4989 539L5321 241L5555 -198L5674 -338L5807 -420L5796 -494L5817 -454L5877 -626L5875 -804L5905 -806L5843 -1128L5855 -1083L5894 -1100L5956 -1261L5892 -1275L5863 -1322L5932 -1290L5936 -1352L5969 -1356L5955 -1274L5996 -1291L6099 -1444L6082 -1404L6325 -1599L6614 -1736L6730 -1711L6725 -1755L6827 -1815L6948 -1828L6968 -1850L6922 -1899L7042 -1922L7017 -1861L7080 -1871L7044 -1900L7114 -1938L7205 -1908L7101 -1892L7304 -1905L7296 -1975L7348 -1995L7353 -1907L7603 -1893L7649 -1938L7636 -2009L7898 -2136L7923 -2344L8294 -2844L8328 -3154L8484 -3326L8477 -3475L8596 -3844L8565 -4182L8616 -4401L8597 -4374L8569 -4454L8604 -4420L8597 -4546L8615 -4470L8631 -4546L8596 -4555L8725 -4656L8653 -4701L8694 -4763L8751 -4731L8745 -4645L8798 -4667L8994 -4910L9066 -5092L9221 -5266L9361 -5337L9542 -5594L9569 -5567L9683 -5700L9838 -6069L9851 -6288L9842 -6337L9819 -6297L9813 -6481L9698 -6862L9539 -6915L9382 -6897L9224 -6957L8858 -7320L8442 -7569L8083 -7565L8089 -7527L7855 -7624L7811 -7608L7896 -7579L7814 -7581L7516 -7721L7476 -7723L7476 -7663L7434 -7747L7267 -7576L7271 -7607L7229 -7600L7310 -7664L7304 -7708L7221 -7666L7202 -7554L7104 -7470L7149 -7526L7182 -7718L7223 -7733L7186 -7779L7131 -7746L7179 -7864L7101 -7904L7083 -7984L6990 -7955L6956 -7893L6960 -8011L6910 -7961L6916 -7999L6895 -8027L6858 -8000L6846 -8065L6831 -8029L6768 -8046L6778 -8085L6744 -8044L6742 -8082L6706 -8063L6720 -8125L6634 -8097L6540 -8184L6468 -8149L6469 -8194L6360 -8217L6383 -8168L6351 -8169L6284 -8232L6219 -8206L6221 -8165L6200 -8198L6167 -8165L6171 -8132L6155 -8096L6093 -8082L6081 -8058L6125 -8052L6115 -8016L6075 -8026L6069 -7979L6119 -7973L6075 -7962L6092 -7925L6031 -7997L5939 -7886L5940 -7938L5783 -7652L5738 -7641L5853 -7891L5705 -7854L5691 -7814L5658 -7875L5532 -7810L5468 -7882L5421 -7847L5469 -7900L5385 -8069L5423 -8123L5025 -7910L5016 -7962L4897 -7939L5116 -8015L5285 -8357L5432 -8430L5565 -8610L5683 -8706L5614 -8714L5676 -8736L5677 -8845L5522 -8887L5462 -8985L5346 -9320L5349 -9460L5323 -9395L5309 -9538L5227 -9615L5233 -9521L5205 -9552L5153 -9487L4993 -9251L4940 -9096L4826 -8986L4719 -9034L4583 -9023L4499 -8968L4264 -9087L4056 -9047L3982 -9082L3946 -9030L4002 -8948L3973 -8891L3754 -8902L3671 -8944L3543 -8857L3425 -8843L3413 -8804L3328 -8825L3276 -8735L3205 -8717L3074 -8766ZM5403 -8298L5477 -8359L5439 -8395L5388 -8379L5363 -8317ZM5347 -8153L5417 -8184L5421 -8221L5355 -8195ZM5232 -8214L5124 -7971L5293 -8096L5311 -8228ZM5700 -8386L5775 -8490L5550 -8442L5556 -8396ZM5834 -8380L5756 -8399L5699 -8354L5809 -8349ZM5878 -7935L5889 -7993L5913 -7956L5976 -7981L5936 -8012L5978 -7989L5975 -8045L6060 -8134L6091 -8310L5550 -8353L5470 -8309L5431 -8100L5496 -8054L5431 -8081L5428 -7987L5483 -7893L5569 -7882L5586 -7932L5609 -7888L5645 -7921L5701 -7878L5790 -7942L5827 -7925L5821 -7958Z" transform="translate(0 240)" opacity="0.25"/><path class="slab" d="M2952 -8874L2936 -9013L2864 -9133L2911 -9388L2997 -9477L2943 -9546L2954 -9603L2826 -9641L2874 -9800L2810 -9851L2682 -9837L2698 -9750L2586 -9644L2507 -9647L2431 -9570L2097 -9510L2100 -9409L2049 -9382L1952 -9484L1754 -9475L1719 -9533L1528 -9582L1695 -9395L1736 -9078L1920 -9063L1919 -9011L1749 -8934L1725 -8846L1637 -8775L1633 -8807L1430 -8701L1342 -8578L1311 -8568L1305 -8659L1145 -8590L945 -8730L892 -8716L878 -8869L789 -8992L633 -8882L577 -8956L554 -8905L586 -8874L114 -8874L114 -8688L271 -8681L313 -8569L211 -8592L57 -8552L52 -8347L175 -8237L241 -8043L88 -7140L28 -7131L-2 -7180L-92 -7193L-184 -7114L-489 -7043L-720 -6883L-738 -6713L-799 -6603L-767 -6500L-937 -6356L-918 -6239L-999 -6165L-911 -6097L-927 -6048L-852 -5928L-691 -5757L-750 -5630L-499 -5605L-461 -5471L-240 -5483L-11 -5661L-19 -5204L320 -5244L536 -5204L622 -5247L672 -5329L775 -5332L1060 -5568L1317 -5623L1352 -5601L1410 -5639L1418 -5231L1535 -4998L1682 -4929L1704 -4874L1906 -4877L1979 -4826L2066 -4833L2142 -4741L2316 -4711L2407 -4598L2624 -4623L2782 -4534L2846 -4174L2763 -4171L2859 -4061L2881 -3861L3374 -3855L3339 -3744L3369 -3582L3528 -3506L3595 -3332L3556 -3092L3453 -2899L3524 -2831L3447 -2778L3541 -2561L3505 -2259L3802 -2195L3910 -2257L4082 -2171L4180 -1732L4296 -1735L4373 -1781L4474 -1713L4469 -1546L4499 -1528L4436 -1448L4465 -1435L4441 -1393L4494 -1386L4422 -1367L4385 -1290L4509 -1311L4559 -1275L4621 -1100L4576 -849L4314 -720L4283 -660L4100 -549L4117 -501L4084 -517L4043 -475L3665 3L3762 30L3793 -22L3852 -24L4054 165L4055 244L4155 177L4235 282L4395 348L4590 508L4619 589L4731 679L4854 546L4868 658L4833 735L4742 718L4662 838L4643 953L4681 979L4859 803L4988 545L4955 465L5032 307L5148 246L5214 47L5193 -51L5279 70L5356 5L5371 41L5353 86L5334 49L5320 170L5217 244L5193 354L5081 443L4999 445L4989 539L5321 241L5555 -198L5674 -338L5807 -420L5796 -494L5817 -454L5877 -626L5875 -804L5905 -806L5843 -1128L5855 -1083L5894 -1100L5956 -1261L5892 -1275L5863 -1322L5932 -1290L5936 -1352L5969 -1356L5955 -1274L5996 -1291L6099 -1444L6082 -1404L6325 -1599L6614 -1736L6730 -1711L6725 -1755L6827 -1815L6948 -1828L6968 -1850L6922 -1899L7042 -1922L7017 -1861L7080 -1871L7044 -1900L7114 -1938L7205 -1908L7101 -1892L7304 -1905L7296 -1975L7348 -1995L7353 -1907L7603 -1893L7649 -1938L7636 -2009L7898 -2136L7923 -2344L8294 -2844L8328 -3154L8484 -3326L8477 -3475L8596 -3844L8565 -4182L8616 -4401L8597 -4374L8569 -4454L8604 -4420L8597 -4546L8615 -4470L8631 -4546L8596 -4555L8725 -4656L8653 -4701L8694 -4763L8751 -4731L8745 -4645L8798 -4667L8994 -4910L9066 -5092L9221 -5266L9361 -5337L9542 -5594L9569 -5567L9683 -5700L9838 -6069L9851 -6288L9842 -6337L9819 -6297L9813 -6481L9698 -6862L9539 -6915L9382 -6897L9224 -6957L8858 -7320L8442 -7569L8083 -7565L8089 -7527L7855 -7624L7811 -7608L7896 -7579L7814 -7581L7516 -7721L7476 -7723L7476 -7663L7434 -7747L7267 -7576L7271 -7607L7229 -7600L7310 -7664L7304 -7708L7221 -7666L7202 -7554L7104 -7470L7149 -7526L7182 -7718L7223 -7733L7186 -7779L7131 -7746L7179 -7864L7101 -7904L7083 -7984L6990 -7955L6956 -7893L6960 -8011L6910 -7961L6916 -7999L6895 -8027L6858 -8000L6846 -8065L6831 -8029L6768 -8046L6778 -8085L6744 -8044L6742 -8082L6706 -8063L6720 -8125L6634 -8097L6540 -8184L6468 -8149L6469 -8194L6360 -8217L6383 -8168L6351 -8169L6284 -8232L6219 -8206L6221 -8165L6200 -8198L6167 -8165L6171 -8132L6155 -8096L6093 -8082L6081 -8058L6125 -8052L6115 -8016L6075 -8026L6069 -7979L6119 -7973L6075 -7962L6092 -7925L6031 -7997L5939 -7886L5940 -7938L5783 -7652L5738 -7641L5853 -7891L5705 -7854L5691 -7814L5658 -7875L5532 -7810L5468 -7882L5421 -7847L5469 -7900L5385 -8069L5423 -8123L5025 -7910L5016 -7962L4897 -7939L5116 -8015L5285 -8357L5432 -8430L5565 -8610L5683 -8706L5614 -8714L5676 -8736L5677 -8845L5522 -8887L5462 -8985L5346 -9320L5349 -9460L5323 -9395L5309 -9538L5227 -9615L5233 -9521L5205 -9552L5153 -9487L4993 -9251L4940 -9096L4826 -8986L4719 -9034L4583 -9023L4499 -8968L4264 -9087L4056 -9047L3982 -9082L3946 -9030L4002 -8948L3973 -8891L3754 -8902L3671 -8944L3543 -8857L3425 -8843L3413 -8804L3328 -8825L3276 -8735L3205 -8717L3074 -8766ZM5403 -8298L5477 -8359L5439 -8395L5388 -8379L5363 -8317ZM5347 -8153L5417 -8184L5421 -8221L5355 -8195ZM5232 -8214L5124 -7971L5293 -8096L5311 -8228ZM5700 -8386L5775 -8490L5550 -8442L5556 -8396ZM5834 -8380L5756 -8399L5699 -8354L5809 -8349ZM5878 -7935L5889 -7993L5913 -7956L5976 -7981L5936 -8012L5978 -7989L5975 -8045L6060 -8134L6091 -8310L5550 -8353L5470 -8309L5431 -8100L5496 -8054L5431 -8081L5428 -7987L5483 -7893L5569 -7882L5586 -7932L5609 -7888L5645 -7921L5701 -7878L5790 -7942L5827 -7925L5821 -7958Z" transform="translate(0 200)" opacity="0.35"/><path class="slab" d="M2952 -8874L2936 -9013L2864 -9133L2911 -9388L2997 -9477L2943 -9546L2954 -9603L2826 -9641L2874 -9800L2810 -9851L2682 -9837L2698 -9750L2586 -9644L2507 -9647L2431 -9570L2097 -9510L2100 -9409L2049 -9382L1952 -9484L1754 -9475L1719 -9533L1528 -9582L1695 -9395L1736 -9078L1920 -9063L1919 -9011L1749 -8934L1725 -8846L1637 -8775L1633 -8807L1430 -8701L1342 -8578L1311 -8568L1305 -8659L1145 -8590L945 -8730L892 -8716L878 -8869L789 -8992L633 -8882L577 -8956L554 -8905L586 -8874L114 -8874L114 -8688L271 -8681L313 -8569L211 -8592L57 -8552L52 -8347L175 -8237L241 -8043L88 -7140L28 -7131L-2 -7180L-92 -7193L-184 -7114L-489 -7043L-720 -6883L-738 -6713L-799 -6603L-767 -6500L-937 -6356L-918 -6239L-999 -6165L-911 -6097L-927 -6048L-852 -5928L-691 -5757L-750 -5630L-499 -5605L-461 -5471L-240 -5483L-11 -5661L-19 -5204L320 -5244L536 -5204L622 -5247L672 -5329L775 -5332L1060 -5568L1317 -5623L1352 -5601L1410 -5639L1418 -5231L1535 -4998L1682 -4929L1704 -4874L1906 -4877L1979 -4826L2066 -4833L2142 -4741L2316 -4711L2407 -4598L2624 -4623L2782 -4534L2846 -4174L2763 -4171L2859 -4061L2881 -3861L3374 -3855L3339 -3744L3369 -3582L3528 -3506L3595 -3332L3556 -3092L3453 -2899L3524 -2831L3447 -2778L3541 -2561L3505 -2259L3802 -2195L3910 -2257L4082 -2171L4180 -1732L4296 -1735L4373 -1781L4474 -1713L4469 -1546L4499 -1528L4436 -1448L4465 -1435L4441 -1393L4494 -1386L4422 -1367L4385 -1290L4509 -1311L4559 -1275L4621 -1100L4576 -849L4314 -720L4283 -660L4100 -549L4117 -501L4084 -517L4043 -475L3665 3L3762 30L3793 -22L3852 -24L4054 165L4055 244L4155 177L4235 282L4395 348L4590 508L4619 589L4731 679L4854 546L4868 658L4833 735L4742 718L4662 838L4643 953L4681 979L4859 803L4988 545L4955 465L5032 307L5148 246L5214 47L5193 -51L5279 70L5356 5L5371 41L5353 86L5334 49L5320 170L5217 244L5193 354L5081 443L4999 445L4989 539L5321 241L5555 -198L5674 -338L5807 -420L5796 -494L5817 -454L5877 -626L5875 -804L5905 -806L5843 -1128L5855 -1083L5894 -1100L5956 -1261L5892 -1275L5863 -1322L5932 -1290L5936 -1352L5969 -1356L5955 -1274L5996 -1291L6099 -1444L6082 -1404L6325 -1599L6614 -1736L6730 -1711L6725 -1755L6827 -1815L6948 -1828L6968 -1850L6922 -1899L7042 -1922L7017 -1861L7080 -1871L7044 -1900L7114 -1938L7205 -1908L7101 -1892L7304 -1905L7296 -1975L7348 -1995L7353 -1907L7603 -1893L7649 -1938L7636 -2009L7898 -2136L7923 -2344L8294 -2844L8328 -3154L8484 -3326L8477 -3475L8596 -3844L8565 -4182L8616 -4401L8597 -4374L8569 -4454L8604 -4420L8597 -4546L8615 -4470L8631 -4546L8596 -4555L8725 -4656L8653 -4701L8694 -4763L8751 -4731L8745 -4645L8798 -4667L8994 -4910L9066 -5092L9221 -5266L9361 -5337L9542 -5594L9569 -5567L9683 -5700L9838 -6069L9851 -6288L9842 -6337L9819 -6297L9813 -6481L9698 -6862L9539 -6915L9382 -6897L9224 -6957L8858 -7320L8442 -7569L8083 -7565L8089 -7527L7855 -7624L7811 -7608L7896 -7579L7814 -7581L7516 -7721L7476 -7723L7476 -7663L7434 -7747L7267 -7576L7271 -7607L7229 -7600L7310 -7664L7304 -7708L7221 -7666L7202 -7554L7104 -7470L7149 -7526L7182 -7718L7223 -7733L7186 -7779L7131 -7746L7179 -7864L7101 -7904L7083 -7984L6990 -7955L6956 -7893L6960 -8011L6910 -7961L6916 -7999L6895 -8027L6858 -8000L6846 -8065L6831 -8029L6768 -8046L6778 -8085L6744 -8044L6742 -8082L6706 -8063L6720 -8125L6634 -8097L6540 -8184L6468 -8149L6469 -8194L6360 -8217L6383 -8168L6351 -8169L6284 -8232L6219 -8206L6221 -8165L6200 -8198L6167 -8165L6171 -8132L6155 -8096L6093 -8082L6081 -8058L6125 -8052L6115 -8016L6075 -8026L6069 -7979L6119 -7973L6075 -7962L6092 -7925L6031 -7997L5939 -7886L5940 -7938L5783 -7652L5738 -7641L5853 -7891L5705 -7854L5691 -7814L5658 -7875L5532 -7810L5468 -7882L5421 -7847L5469 -7900L5385 -8069L5423 -8123L5025 -7910L5016 -7962L4897 -7939L5116 -8015L5285 -8357L5432 -8430L5565 -8610L5683 -8706L5614 -8714L5676 -8736L5677 -8845L5522 -8887L5462 -8985L5346 -9320L5349 -9460L5323 -9395L5309 -9538L5227 -9615L5233 -9521L5205 -9552L5153 -9487L4993 -9251L4940 -9096L4826 -8986L4719 -9034L4583 -9023L4499 -8968L4264 -9087L4056 -9047L3982 -9082L3946 -9030L4002 -8948L3973 -8891L3754 -8902L3671 -8944L3543 -8857L3425 -8843L3413 -8804L3328 -8825L3276 -8735L3205 -8717L3074 -8766ZM5403 -8298L5477 -8359L5439 -8395L5388 -8379L5363 -8317ZM5347 -8153L5417 -8184L5421 -8221L5355 -8195ZM5232 -8214L5124 -7971L5293 -8096L5311 -8228ZM5700 -8386L5775 -8490L5550 -8442L5556 -8396ZM5834 -8380L5756 -8399L5699 -8354L5809 -8349ZM5878 -7935L5889 -7993L5913 -7956L5976 -7981L5936 -8012L5978 -7989L5975 -8045L6060 -8134L6091 -8310L5550 -8353L5470 -8309L5431 -8100L5496 -8054L5431 -8081L5428 -7987L5483 -7893L5569 -7882L5586 -7932L5609 -7888L5645 -7921L5701 -7878L5790 -7942L5827 -7925L5821 -7958Z" transform="translate(0 160)" opacity="0.45"/><path class="slab" d="M2952 -8874L2936 -9013L2864 -9133L2911 -9388L2997 -9477L2943 -9546L2954 -9603L2826 -9641L2874 -9800L2810 -9851L2682 -9837L2698 -9750L2586 -9644L2507 -9647L2431 -9570L2097 -9510L2100 -9409L2049 -9382L1952 -9484L1754 -9475L1719 -9533L1528 -9582L1695 -9395L1736 -9078L1920 -9063L1919 -9011L1749 -8934L1725 -8846L1637 -8775L1633 -8807L1430 -8701L1342 -8578L1311 -8568L1305 -8659L1145 -8590L945 -8730L892 -8716L878 -8869L789 -8992L633 -8882L577 -8956L554 -8905L586 -8874L114 -8874L114 -8688L271 -8681L313 -8569L211 -8592L57 -8552L52 -8347L175 -8237L241 -8043L88 -7140L28 -7131L-2 -7180L-92 -7193L-184 -7114L-489 -7043L-720 -6883L-738 -6713L-799 -6603L-767 -6500L-937 -6356L-918 -6239L-999 -6165L-911 -6097L-927 -6048L-852 -5928L-691 -5757L-750 -5630L-499 -5605L-461 -5471L-240 -5483L-11 -5661L-19 -5204L320 -5244L536 -5204L622 -5247L672 -5329L775 -5332L1060 -5568L1317 -5623L1352 -5601L1410 -5639L1418 -5231L1535 -4998L1682 -4929L1704 -4874L1906 -4877L1979 -4826L2066 -4833L2142 -4741L2316 -4711L2407 -4598L2624 -4623L2782 -4534L2846 -4174L2763 -4171L2859 -4061L2881 -3861L3374 -3855L3339 -3744L3369 -3582L3528 -3506L3595 -3332L3556 -3092L3453 -2899L3524 -2831L3447 -2778L3541 -2561L3505 -2259L3802 -2195L3910 -2257L4082 -2171L4180 -1732L4296 -1735L4373 -1781L4474 -1713L4469 -1546L4499 -1528L4436 -1448L4465 -1435L4441 -1393L4494 -1386L4422 -1367L4385 -1290L4509 -1311L4559 -1275L4621 -1100L4576 -849L4314 -720L4283 -660L4100 -549L4117 -501L4084 -517L4043 -475L3665 3L3762 30L3793 -22L3852 -24L4054 165L4055 244L4155 177L4235 282L4395 348L4590 508L4619 589L4731 679L4854 546L4868 658L4833 735L4742 718L4662 838L4643 953L4681 979L4859 803L4988 545L4955 465L5032 307L5148 246L5214 47L5193 -51L5279 70L5356 5L5371 41L5353 86L5334 49L5320 170L5217 244L5193 354L5081 443L4999 445L4989 539L5321 241L5555 -198L5674 -338L5807 -420L5796 -494L5817 -454L5877 -626L5875 -804L5905 -806L5843 -1128L5855 -1083L5894 -1100L5956 -1261L5892 -1275L5863 -1322L5932 -1290L5936 -1352L5969 -1356L5955 -1274L5996 -1291L6099 -1444L6082 -1404L6325 -1599L6614 -1736L6730 -1711L6725 -1755L6827 -1815L6948 -1828L6968 -1850L6922 -1899L7042 -1922L7017 -1861L7080 -1871L7044 -1900L7114 -1938L7205 -1908L7101 -1892L7304 -1905L7296 -1975L7348 -1995L7353 -1907L7603 -1893L7649 -1938L7636 -2009L7898 -2136L7923 -2344L8294 -2844L8328 -3154L8484 -3326L8477 -3475L8596 -3844L8565 -4182L8616 -4401L8597 -4374L8569 -4454L8604 -4420L8597 -4546L8615 -4470L8631 -4546L8596 -4555L8725 -4656L8653 -4701L8694 -4763L8751 -4731L8745 -4645L8798 -4667L8994 -4910L9066 -5092L9221 -5266L9361 -5337L9542 -5594L9569 -5567L9683 -5700L9838 -6069L9851 -6288L9842 -6337L9819 -6297L9813 -6481L9698 -6862L9539 -6915L9382 -6897L9224 -6957L8858 -7320L8442 -7569L8083 -7565L8089 -7527L7855 -7624L7811 -7608L7896 -7579L7814 -7581L7516 -7721L7476 -7723L7476 -7663L7434 -7747L7267 -7576L7271 -7607L7229 -7600L7310 -7664L7304 -7708L7221 -7666L7202 -7554L7104 -7470L7149 -7526L7182 -7718L7223 -7733L7186 -7779L7131 -7746L7179 -7864L7101 -7904L7083 -7984L6990 -7955L6956 -7893L6960 -8011L6910 -7961L6916 -7999L6895 -8027L6858 -8000L6846 -8065L6831 -8029L6768 -8046L6778 -8085L6744 -8044L6742 -8082L6706 -8063L6720 -8125L6634 -8097L6540 -8184L6468 -8149L6469 -8194L6360 -8217L6383 -8168L6351 -8169L6284 -8232L6219 -8206L6221 -8165L6200 -8198L6167 -8165L6171 -8132L6155 -8096L6093 -8082L6081 -8058L6125 -8052L6115 -8016L6075 -8026L6069 -7979L6119 -7973L6075 -7962L6092 -7925L6031 -7997L5939 -7886L5940 -7938L5783 -7652L5738 -7641L5853 -7891L5705 -7854L5691 -7814L5658 -7875L5532 -7810L5468 -7882L5421 -7847L5469 -7900L5385 -8069L5423 -8123L5025 -7910L5016 -7962L4897 -7939L5116 -8015L5285 -8357L5432 -8430L5565 -8610L5683 -8706L5614 -8714L5676 -8736L5677 -8845L5522 -8887L5462 -8985L5346 -9320L5349 -9460L5323 -9395L5309 -9538L5227 -9615L5233 -9521L5205 -9552L5153 -9487L4993 -9251L4940 -9096L4826 -8986L4719 -9034L4583 -9023L4499 -8968L4264 -9087L4056 -9047L3982 -9082L3946 -9030L4002 -8948L3973 -8891L3754 -8902L3671 -8944L3543 -8857L3425 -8843L3413 -8804L3328 -8825L3276 -8735L3205 -8717L3074 -8766ZM5403 -8298L5477 -8359L5439 -8395L5388 -8379L5363 -8317ZM5347 -8153L5417 -8184L5421 -8221L5355 -8195ZM5232 -8214L5124 -7971L5293 -8096L5311 -8228ZM5700 -8386L5775 -8490L5550 -8442L5556 -8396ZM5834 -8380L5756 -8399L5699 -8354L5809 -8349ZM5878 -7935L5889 -7993L5913 -7956L5976 -7981L5936 -8012L5978 -7989L5975 -8045L6060 -8134L6091 -8310L5550 -8353L5470 -8309L5431 -8100L5496 -8054L5431 -8081L5428 -7987L5483 -7893L5569 -7882L5586 -7932L5609 -7888L5645 -7921L5701 -7878L5790 -7942L5827 -7925L5821 -7958Z" transform="translate(0 120)" opacity="0.55"/><path class="slab" d="M2952 -8874L2936 -9013L2864 -9133L2911 -9388L2997 -9477L2943 -9546L2954 -9603L2826 -9641L2874 -9800L2810 -9851L2682 -9837L2698 -9750L2586 -9644L2507 -9647L2431 -9570L2097 -9510L2100 -9409L2049 -9382L1952 -9484L1754 -9475L1719 -9533L1528 -9582L1695 -9395L1736 -9078L1920 -9063L1919 -9011L1749 -8934L1725 -8846L1637 -8775L1633 -8807L1430 -8701L1342 -8578L1311 -8568L1305 -8659L1145 -8590L945 -8730L892 -8716L878 -8869L789 -8992L633 -8882L577 -8956L554 -8905L586 -8874L114 -8874L114 -8688L271 -8681L313 -8569L211 -8592L57 -8552L52 -8347L175 -8237L241 -8043L88 -7140L28 -7131L-2 -7180L-92 -7193L-184 -7114L-489 -7043L-720 -6883L-738 -6713L-799 -6603L-767 -6500L-937 -6356L-918 -6239L-999 -6165L-911 -6097L-927 -6048L-852 -5928L-691 -5757L-750 -5630L-499 -5605L-461 -5471L-240 -5483L-11 -5661L-19 -5204L320 -5244L536 -5204L622 -5247L672 -5329L775 -5332L1060 -5568L1317 -5623L1352 -5601L1410 -5639L1418 -5231L1535 -4998L1682 -4929L1704 -4874L1906 -4877L1979 -4826L2066 -4833L2142 -4741L2316 -4711L2407 -4598L2624 -4623L2782 -4534L2846 -4174L2763 -4171L2859 -4061L2881 -3861L3374 -3855L3339 -3744L3369 -3582L3528 -3506L3595 -3332L3556 -3092L3453 -2899L3524 -2831L3447 -2778L3541 -2561L3505 -2259L3802 -2195L3910 -2257L4082 -2171L4180 -1732L4296 -1735L4373 -1781L4474 -1713L4469 -1546L4499 -1528L4436 -1448L4465 -1435L4441 -1393L4494 -1386L4422 -1367L4385 -1290L4509 -1311L4559 -1275L4621 -1100L4576 -849L4314 -720L4283 -660L4100 -549L4117 -501L4084 -517L4043 -475L3665 3L3762 30L3793 -22L3852 -24L4054 165L4055 244L4155 177L4235 282L4395 348L4590 508L4619 589L4731 679L4854 546L4868 658L4833 735L4742 718L4662 838L4643 953L4681 979L4859 803L4988 545L4955 465L5032 307L5148 246L5214 47L5193 -51L5279 70L5356 5L5371 41L5353 86L5334 49L5320 170L5217 244L5193 354L5081 443L4999 445L4989 539L5321 241L5555 -198L5674 -338L5807 -420L5796 -494L5817 -454L5877 -626L5875 -804L5905 -806L5843 -1128L5855 -1083L5894 -1100L5956 -1261L5892 -1275L5863 -1322L5932 -1290L5936 -1352L5969 -1356L5955 -1274L5996 -1291L6099 -1444L6082 -1404L6325 -1599L6614 -1736L6730 -1711L6725 -1755L6827 -1815L6948 -1828L6968 -1850L6922 -1899L7042 -1922L7017 -1861L7080 -1871L7044 -1900L7114 -1938L7205 -1908L7101 -1892L7304 -1905L7296 -1975L7348 -1995L7353 -1907L7603 -1893L7649 -1938L7636 -2009L7898 -2136L7923 -2344L8294 -2844L8328 -3154L8484 -3326L8477 -3475L8596 -3844L8565 -4182L8616 -4401L8597 -4374L8569 -4454L8604 -4420L8597 -4546L8615 -4470L8631 -4546L8596 -4555L8725 -4656L8653 -4701L8694 -4763L8751 -4731L8745 -4645L8798 -4667L8994 -4910L9066 -5092L9221 -5266L9361 -5337L9542 -5594L9569 -5567L9683 -5700L9838 -6069L9851 -6288L9842 -6337L9819 -6297L9813 -6481L9698 -6862L9539 -6915L9382 -6897L9224 -6957L8858 -7320L8442 -7569L8083 -7565L8089 -7527L7855 -7624L7811 -7608L7896 -7579L7814 -7581L7516 -7721L7476 -7723L7476 -7663L7434 -7747L7267 -7576L7271 -7607L7229 -7600L7310 -7664L7304 -7708L7221 -7666L7202 -7554L7104 -7470L7149 -7526L7182 -7718L7223 -7733L7186 -7779L7131 -7746L7179 -7864L7101 -7904L7083 -7984L6990 -7955L6956 -7893L6960 -8011L6910 -7961L6916 -7999L6895 -8027L6858 -8000L6846 -8065L6831 -8029L6768 -8046L6778 -8085L6744 -8044L6742 -8082L6706 -8063L6720 -8125L6634 -8097L6540 -8184L6468 -8149L6469 -8194L6360 -8217L6383 -8168L6351 -8169L6284 -8232L6219 -8206L6221 -8165L6200 -8198L6167 -8165L6171 -8132L6155 -8096L6093 -8082L6081 -8058L6125 -8052L6115 -8016L6075 -8026L6069 -7979L6119 -7973L6075 -7962L6092 -7925L6031 -7997L5939 -7886L5940 -7938L5783 -7652L5738 -7641L5853 -7891L5705 -7854L5691 -7814L5658 -7875L5532 -7810L5468 -7882L5421 -7847L5469 -7900L5385 -8069L5423 -8123L5025 -7910L5016 -7962L4897 -7939L5116 -8015L5285 -8357L5432 -8430L5565 -8610L5683 -8706L5614 -8714L5676 -8736L5677 -8845L5522 -8887L5462 -8985L5346 -9320L5349 -9460L5323 -9395L5309 -9538L5227 -9615L5233 -9521L5205 -9552L5153 -9487L4993 -9251L4940 -9096L4826 -8986L4719 -9034L4583 -9023L4499 -8968L4264 -9087L4056 -9047L3982 -9082L3946 -9030L4002 -8948L3973 -8891L3754 -8902L3671 -8944L3543 -8857L3425 -8843L3413 -8804L3328 -8825L3276 -8735L3205 -8717L3074 -8766ZM5403 -8298L5477 -8359L5439 -8395L5388 -8379L5363 -8317ZM5347 -8153L5417 -8184L5421 -8221L5355 -8195ZM5232 -8214L5124 -7971L5293 -8096L5311 -8228ZM5700 -8386L5775 -8490L5550 -8442L5556 -8396ZM5834 -8380L5756 -8399L5699 -8354L5809 -8349ZM5878 -7935L5889 -7993L5913 -7956L5976 -7981L5936 -8012L5978 -7989L5975 -8045L6060 -8134L6091 -8310L5550 -8353L5470 -8309L5431 -8100L5496 -8054L5431 -8081L5428 -7987L5483 -7893L5569 -7882L5586 -7932L5609 -7888L5645 -7921L5701 -7878L5790 -7942L5827 -7925L5821 -7958Z" transform="translate(0 80)" opacity="0.65"/><path class="slab" d="M2952 -8874L2936 -9013L2864 -9133L2911 -9388L2997 -9477L2943 -9546L2954 -9603L2826 -9641L2874 -9800L2810 -9851L2682 -9837L2698 -9750L2586 -9644L2507 -9647L2431 -9570L2097 -9510L2100 -9409L2049 -9382L1952 -9484L1754 -9475L1719 -9533L1528 -9582L1695 -9395L1736 -9078L1920 -9063L1919 -9011L1749 -8934L1725 -8846L1637 -8775L1633 -8807L1430 -8701L1342 -8578L1311 -8568L1305 -8659L1145 -8590L945 -8730L892 -8716L878 -8869L789 -8992L633 -8882L577 -8956L554 -8905L586 -8874L114 -8874L114 -8688L271 -8681L313 -8569L211 -8592L57 -8552L52 -8347L175 -8237L241 -8043L88 -7140L28 -7131L-2 -7180L-92 -7193L-184 -7114L-489 -7043L-720 -6883L-738 -6713L-799 -6603L-767 -6500L-937 -6356L-918 -6239L-999 -6165L-911 -6097L-927 -6048L-852 -5928L-691 -5757L-750 -5630L-499 -5605L-461 -5471L-240 -5483L-11 -5661L-19 -5204L320 -5244L536 -5204L622 -5247L672 -5329L775 -5332L1060 -5568L1317 -5623L1352 -5601L1410 -5639L1418 -5231L1535 -4998L1682 -4929L1704 -4874L1906 -4877L1979 -4826L2066 -4833L2142 -4741L2316 -4711L2407 -4598L2624 -4623L2782 -4534L2846 -4174L2763 -4171L2859 -4061L2881 -3861L3374 -3855L3339 -3744L3369 -3582L3528 -3506L3595 -3332L3556 -3092L3453 -2899L3524 -2831L3447 -2778L3541 -2561L3505 -2259L3802 -2195L3910 -2257L4082 -2171L4180 -1732L4296 -1735L4373 -1781L4474 -1713L4469 -1546L4499 -1528L4436 -1448L4465 -1435L4441 -1393L4494 -1386L4422 -1367L4385 -1290L4509 -1311L4559 -1275L4621 -1100L4576 -849L4314 -720L4283 -660L4100 -549L4117 -501L4084 -517L4043 -475L3665 3L3762 30L3793 -22L3852 -24L4054 165L4055 244L4155 177L4235 282L4395 348L4590 508L4619 589L4731 679L4854 546L4868 658L4833 735L4742 718L4662 838L4643 953L4681 979L4859 803L4988 545L4955 465L5032 307L5148 246L5214 47L5193 -51L5279 70L5356 5L5371 41L5353 86L5334 49L5320 170L5217 244L5193 354L5081 443L4999 445L4989 539L5321 241L5555 -198L5674 -338L5807 -420L5796 -494L5817 -454L5877 -626L5875 -804L5905 -806L5843 -1128L5855 -1083L5894 -1100L5956 -1261L5892 -1275L5863 -1322L5932 -1290L5936 -1352L5969 -1356L5955 -1274L5996 -1291L6099 -1444L6082 -1404L6325 -1599L6614 -1736L6730 -1711L6725 -1755L6827 -1815L6948 -1828L6968 -1850L6922 -1899L7042 -1922L7017 -1861L7080 -1871L7044 -1900L7114 -1938L7205 -1908L7101 -1892L7304 -1905L7296 -1975L7348 -1995L7353 -1907L7603 -1893L7649 -1938L7636 -2009L7898 -2136L7923 -2344L8294 -2844L8328 -3154L8484 -3326L8477 -3475L8596 -3844L8565 -4182L8616 -4401L8597 -4374L8569 -4454L8604 -4420L8597 -4546L8615 -4470L8631 -4546L8596 -4555L8725 -4656L8653 -4701L8694 -4763L8751 -4731L8745 -4645L8798 -4667L8994 -4910L9066 -5092L9221 -5266L9361 -5337L9542 -5594L9569 -5567L9683 -5700L9838 -6069L9851 -6288L9842 -6337L9819 -6297L9813 -6481L9698 -6862L9539 -6915L9382 -6897L9224 -6957L8858 -7320L8442 -7569L8083 -7565L8089 -7527L7855 -7624L7811 -7608L7896 -7579L7814 -7581L7516 -7721L7476 -7723L7476 -7663L7434 -7747L7267 -7576L7271 -7607L7229 -7600L7310 -7664L7304 -7708L7221 -7666L7202 -7554L7104 -7470L7149 -7526L7182 -7718L7223 -7733L7186 -7779L7131 -7746L7179 -7864L7101 -7904L7083 -7984L6990 -7955L6956 -7893L6960 -8011L6910 -7961L6916 -7999L6895 -8027L6858 -8000L6846 -8065L6831 -8029L6768 -8046L6778 -8085L6744 -8044L6742 -8082L6706 -8063L6720 -8125L6634 -8097L6540 -8184L6468 -8149L6469 -8194L6360 -8217L6383 -8168L6351 -8169L6284 -8232L6219 -8206L6221 -8165L6200 -8198L6167 -8165L6171 -8132L6155 -8096L6093 -8082L6081 -8058L6125 -8052L6115 -8016L6075 -8026L6069 -7979L6119 -7973L6075 -7962L6092 -7925L6031 -7997L5939 -7886L5940 -7938L5783 -7652L5738 -7641L5853 -7891L5705 -7854L5691 -7814L5658 -7875L5532 -7810L5468 -7882L5421 -7847L5469 -7900L5385 -8069L5423 -8123L5025 -7910L5016 -7962L4897 -7939L5116 -8015L5285 -8357L5432 -8430L5565 -8610L5683 -8706L5614 -8714L5676 -8736L5677 -8845L5522 -8887L5462 -8985L5346 -9320L5349 -9460L5323 -9395L5309 -9538L5227 -9615L5233 -9521L5205 -9552L5153 -9487L4993 -9251L4940 -9096L4826 -8986L4719 -9034L4583 -9023L4499 -8968L4264 -9087L4056 -9047L3982 -9082L3946 -9030L4002 -8948L3973 -8891L3754 -8902L3671 -8944L3543 -8857L3425 -8843L3413 -8804L3328 -8825L3276 -8735L3205 -8717L3074 -8766ZM5403 -8298L5477 -8359L5439 -8395L5388 -8379L5363 -8317ZM5347 -8153L5417 -8184L5421 -8221L5355 -8195ZM5232 -8214L5124 -7971L5293 -8096L5311 -8228ZM5700 -8386L5775 -8490L5550 -8442L5556 -8396ZM5834 -8380L5756 -8399L5699 -8354L5809 -8349ZM5878 -7935L5889 -7993L5913 -7956L5976 -7981L5936 -8012L5978 -7989L5975 -8045L6060 -8134L6091 -8310L5550 -8353L5470 -8309L5431 -8100L5496 -8054L5431 -8081L5428 -7987L5483 -7893L5569 -7882L5586 -7932L5609 -7888L5645 -7921L5701 -7878L5790 -7942L5827 -7925L5821 -7958Z" transform="translate(0 40)" opacity="0.75"/><path class="st lit" d="M4751 -2087L4958 -2253L5044 -2372L5028 -2404L5091 -2461L5158 -2639L5236 -2731L5475 -2885L5776 -2829L5788 -2738L5835 -2778L5852 -2706L5879 -2704L5887 -2771L6089 -2768L6112 -2802L6128 -2777L6142 -2807L6249 -2816L6308 -2744L6290 -2684L6336 -2624L6303 -2547L6355 -2408L6482 -2386L6436 -2289L6424 -2219L6449 -2199L6421 -2147L6499 -2085L6475 -2044L6501 -1997L6630 -1986L6688 -2059L6748 -2039L6901 -2098L6948 -2041L7056 -2036L7067 -2005L6900 -1934L6879 -1874L6911 -1831L6869 -1837L6725 -1755L6730 -1711L6614 -1736L6541 -1715L6533 -1677L6423 -1653L6082 -1404L6099 -1444L6070 -1406L6064 -1360L6029 -1332L6043 -1353L6013 -1356L5996 -1415L5950 -1432L5910 -1406L5934 -1492L5730 -1522L5750 -1613L5659 -1748L5655 -1916L5572 -2015L5363 -2012L5218 -2096L5035 -2135L4996 -2101L4808 -2123Z"/><path class="st" d="M7924 -7599L7924 -7523L7818 -7411L7739 -7407L7600 -7186L7634 -7112L7608 -7034L7647 -6925L7562 -6796L7567 -6674L7629 -6617L7608 -6500L7456 -6454L7397 -6495L7296 -6479L7106 -6305L6894 -6232L6863 -6099L6746 -5884L6794 -5734L6747 -5495L6638 -5539L6552 -5659L6584 -5728L6443 -5860L6526 -6026L6606 -6035L6611 -6156L6466 -6137L6335 -6304L6332 -6352L6295 -6345L6269 -6377L6333 -6428L6364 -6575L6350 -6824L6241 -6911L6110 -6944L6000 -6897L6260 -7101L6322 -7114L6467 -7310L6501 -7434L6605 -7586L6580 -7617L6647 -7681L6652 -7757L6707 -7843L6680 -7898L6711 -7913L6778 -8085L6768 -8046L6831 -8029L6846 -8065L6858 -8000L6895 -8027L6910 -7961L6960 -8011L6956 -7893L6990 -7955L7083 -7984L7101 -7904L7179 -7864L7184 -7812L7131 -7746L7186 -7779L7223 -7733L7214 -7707L7182 -7718L7149 -7526L7104 -7470L7202 -7554L7221 -7666L7304 -7708L7310 -7664L7229 -7600L7271 -7607L7267 -7576L7345 -7666L7389 -7671L7412 -7745L7476 -7663L7476 -7723L7516 -7721L7814 -7581L7896 -7579L7811 -7608L7814 -7624Z"/><path class="st" d="M5421 -8221L5417 -8184L5347 -8153L5355 -8195ZM5311 -8228L5331 -8206L5293 -8096L5124 -7971L5107 -7988L5187 -8089L5185 -8148L5232 -8214ZM5269 -8255L5300 -8322L5327 -8344L5332 -8309ZM5403 -8298L5363 -8317L5388 -8379L5439 -8395L5477 -8359ZM5796 -8402L5834 -8380L5809 -8349L5699 -8354ZM5530 -8383L5475 -8402L5482 -8434L5528 -8418ZM5550 -8442L5750 -8490L5784 -8466L5651 -8368L5556 -8396ZM5550 -8555L5562 -8477L5533 -8429L5508 -8441ZM5644 -8545L5640 -8524L5574 -8482L5585 -8547ZM5790 -7942L5701 -7878L5645 -7921L5609 -7888L5586 -7932L5569 -7882L5483 -7893L5488 -7915L5428 -7987L5431 -8081L5496 -8054L5431 -8100L5435 -8199L5490 -8329L5550 -8353L5749 -8316L5871 -8343L6091 -8310L6106 -8279L6060 -8134L5975 -8045L5978 -7989L5936 -8012L5976 -7981L5913 -7956L5889 -7993L5878 -7935L5821 -7958L5827 -7925ZM6742 -8082L6711 -7913L6680 -7898L6707 -7877L6683 -7774L6652 -7757L6647 -7681L6580 -7617L6605 -7586L6501 -7434L6467 -7310L6322 -7114L6260 -7101L6000 -6897L6101 -6878L6163 -6810L6122 -6787L6140 -6735L6082 -6664L6092 -6611L6032 -6591L6010 -6528L5866 -6463L5869 -6373L5811 -6270L5873 -6212L5831 -6052L5623 -5794L5571 -5648L3859 -5756L3698 -5821L3681 -5870L3549 -5951L3531 -6097L3299 -6520L3868 -7752L3840 -7783L3770 -7779L3772 -7813L3675 -7880L3517 -7941L3376 -8039L3211 -8210L3214 -8263L3182 -8285L3149 -8748L3205 -8717L3276 -8735L3277 -8783L3328 -8825L3413 -8804L3425 -8843L3543 -8857L3605 -8929L3671 -8944L3754 -8902L3876 -8918L3973 -8891L4002 -8948L3946 -9030L3982 -9082L4056 -9047L4264 -9087L4320 -9064L4331 -8874L4434 -8871L4567 -8772L4631 -8776L4665 -8727L4693 -8732L4699 -8644L4784 -8582L4811 -8398L4839 -8329L4919 -8273L4950 -8140L4983 -8142L4994 -8086L5079 -8046L5121 -8062L5116 -8015L5076 -7993L5040 -8010L4897 -7939L5016 -7962L5025 -7910L5298 -8044L5371 -8123L5423 -8123L5385 -8069L5423 -8041L5424 -7984L5469 -7900L5421 -7847L5468 -7882L5528 -7845L5532 -7810L5573 -7857L5658 -7875L5691 -7814L5705 -7854L5853 -7891L5738 -7641L5783 -7652L5940 -7938L5961 -7938L5939 -7886L6031 -7997L6092 -7925L6075 -7962L6119 -7973L6069 -7979L6075 -8026L6115 -8016L6125 -8052L6081 -8058L6155 -8096L6200 -8198L6221 -8165L6219 -8206L6260 -8197L6284 -8232L6323 -8194L6326 -8221L6351 -8169L6383 -8168L6360 -8217L6469 -8194L6468 -8149L6540 -8184L6599 -8115L6628 -8136L6634 -8097L6720 -8125L6706 -8063Z"/><path class="st lit" d="M5884 -638L5895 -746L5918 -756L5929 -736ZM5891 -1027L5862 -1058L5902 -1097L5916 -1077ZM5896 -1149L5894 -1100L5855 -1083L5843 -1128L5848 -1065L5884 -1023L5876 -837L5905 -806L5875 -804L5851 -529L5817 -454L5796 -494L5807 -420L5674 -338L5580 -230L5522 -268L5497 -224L5469 -245L5526 -379L5590 -432L5578 -468L5366 -501L5257 -658L5166 -730L5056 -752L4988 -817L4791 -833L4772 -866L4707 -840L4693 -874L4660 -841L4576 -849L4621 -1100L4986 -1044L5179 -972L5226 -996L5224 -1068L5269 -1099L5354 -1097L5377 -1142L5552 -1153L5640 -1091L5763 -1151Z"/><path class="st" d="M8195 -3262L8199 -3323L8100 -3437L8131 -3566L8193 -3576L8211 -3665L8299 -3731L8323 -3787L8229 -3877L8042 -3930L7983 -3903L7938 -3924L7934 -3987L7821 -4103L7743 -4087L7517 -4241L7314 -4234L7271 -4258L7295 -4345L7154 -4379L6670 -4117L6720 -4366L6633 -4504L6688 -4769L6649 -4804L6672 -4885L6630 -4909L6626 -4991L6699 -5045L6653 -5070L6700 -5137L6607 -5168L6569 -5220L6664 -5339L6646 -5374L6799 -5490L6841 -5489L6917 -5361L6990 -5326L7062 -5335L7131 -5397L7246 -5405L7365 -5556L7340 -5728L7398 -5753L7668 -5680L7755 -5750L7882 -5761L7916 -5837L7981 -5848L8019 -5910L8077 -5909L8150 -5864L8157 -5780L8197 -5760L8180 -5693L8217 -5682L8300 -5718L8317 -5788L8423 -5821L8424 -5862L8563 -5941L8752 -5846L8764 -5809L8801 -5850L8831 -5787L8856 -5799L8885 -5676L8935 -5655L8943 -5540L8990 -5478L8982 -5321L8929 -5287L8869 -5301L8855 -5250L8919 -5148L8910 -5114L8965 -5063L9082 -5071L8876 -4746L8745 -4645L8751 -4731L8694 -4763L8653 -4701L8725 -4656L8596 -4555L8604 -4420L8569 -4454L8579 -4393L8597 -4374L8616 -4401L8616 -4371L8565 -4182L8596 -3844L8477 -3475L8484 -3326L8328 -3154Z"/><path class="st" d="M5575 -8590L5673 -8680L5623 -8593ZM5524 -8971L5565 -8923L5524 -8905L5506 -8938ZM5171 -8094L5079 -8046L4994 -8086L4983 -8142L4950 -8140L4919 -8273L4839 -8329L4811 -8398L4784 -8582L4699 -8644L4693 -8732L4665 -8727L4631 -8776L4567 -8772L4434 -8871L4331 -8874L4320 -9064L4340 -9027L4499 -8968L4583 -9023L4667 -9005L4719 -9034L4826 -8986L4940 -9096L4993 -9251L5153 -9487L5205 -9552L5233 -9521L5227 -9615L5309 -9538L5323 -9395L5349 -9460L5346 -9320L5462 -8985L5522 -8887L5601 -8888L5677 -8845L5687 -8760L5614 -8714L5683 -8706L5565 -8610L5432 -8430L5285 -8357L5303 -8347L5249 -8252L5179 -8175Z"/><path class="st lit" d="M4517 -1742L4474 -1713L4373 -1781L4296 -1735L4180 -1732L4116 -2106L4052 -2192L3969 -2201L3910 -2257L3802 -2195L3543 -2230L3505 -2259L3541 -2561L3447 -2778L3524 -2831L3453 -2899L3556 -3092L3538 -3129L3595 -3332L3546 -3456L3628 -3422L3704 -3445L3802 -3576L3976 -3615L4222 -3479L4351 -3526L4396 -3527L4432 -3483L4498 -3496L4621 -3599L4603 -3492L4539 -3420L4609 -3390L4787 -3387L4804 -3284L4859 -3283L4835 -3203L4934 -3195L5290 -3030L5336 -2977L5324 -2802L5158 -2639L5091 -2461L5028 -2404L5044 -2372L4919 -2219L4640 -2027L4607 -1923L4550 -1887Z"/><path class="st lit" d="M5324 -2802L5336 -2977L5447 -3076L5508 -3184L5730 -3239L5763 -3203L5874 -3283L6151 -3241L6320 -3343L6322 -3486L6258 -3515L6364 -3644L6288 -3782L6332 -3907L6460 -3958L6452 -4180L6544 -4180L6556 -4271L6613 -4214L6687 -4223L6670 -4117L6768 -4148L7087 -4354L7154 -4379L7283 -4354L7271 -4258L7314 -4234L7517 -4241L7743 -4087L7821 -4103L7934 -3987L7938 -3924L7983 -3903L8042 -3930L8229 -3877L8323 -3787L8299 -3731L8211 -3665L8193 -3576L8147 -3582L8114 -3509L8100 -3437L8199 -3323L8195 -3262L8138 -3291L8008 -3278L8041 -3241L7941 -3190L7986 -3042L7905 -3034L7976 -2946L7965 -2854L7909 -2805L7843 -2660L7751 -2661L7712 -2618L7717 -2539L7672 -2468L7637 -2467L7551 -2271L7573 -2247L7371 -2174L7170 -2177L6748 -2039L6688 -2059L6630 -1986L6501 -1997L6475 -2044L6499 -2085L6421 -2147L6449 -2199L6424 -2219L6436 -2289L6482 -2386L6355 -2408L6303 -2547L6336 -2624L6290 -2684L6308 -2744L6249 -2816L6142 -2807L6128 -2777L6112 -2802L6089 -2768L5887 -2771L5879 -2704L5852 -2706L5835 -2778L5788 -2738L5776 -2829L5475 -2885Z"/><path class="st" d="M6332 -3907L6288 -3782L6364 -3644L6258 -3515L6322 -3486L6320 -3343L6151 -3241L5874 -3283L5763 -3203L5730 -3239L5508 -3184L5447 -3076L5368 -3026L5361 -2973L4934 -3195L4835 -3203L4859 -3283L4786 -3311L4738 -3513L4798 -3706L4902 -3799L4893 -3865L4928 -3899L5006 -3969L5105 -3999L5167 -4163L5318 -4251L5387 -4468L5387 -4576L5468 -4709L5504 -4856L5586 -4938L5559 -4790L5790 -4699L5893 -4862L5944 -4800L5955 -4667L5988 -4714L6129 -4740L6121 -4711L6252 -4659L6242 -4716L6265 -4726L6291 -4674L6649 -4804L6688 -4769L6662 -4686L6682 -4648L6631 -4564L6666 -4415L6720 -4366L6719 -4271L6687 -4223L6613 -4214L6556 -4271L6544 -4180L6452 -4180L6460 -3958L6352 -3909L6318 -3923L6335 -4033L6305 -4059L6102 -4067L6072 -3971L6097 -3914Z"/><path class="st cur" d="M5580 -230L5321 241L4989 539L4999 445L5081 443L5193 354L5217 244L5252 246L5320 170L5334 49L5353 86L5371 41L5356 5L5284 35L5279 70L5193 -51L5181 9L5214 47L5165 129L5148 246L5104 260L5100 294L5032 307L5010 401L5003 379L4955 465L4988 545L4949 576L4859 803L4681 979L4643 953L4662 838L4742 718L4799 752L4833 735L4868 658L4854 546L4731 679L4619 589L4590 508L4504 469L4395 348L4235 282L4155 177L4055 244L4054 165L3852 -24L3793 -22L3762 30L3665 3L3947 -319L4043 -475L4084 -517L4117 -501L4100 -549L4283 -660L4269 -677L4311 -689L4314 -720L4465 -775L4492 -827L4514 -815L4545 -852L4660 -841L4693 -874L4707 -840L4772 -866L4791 -833L5028 -799L5056 -752L5115 -756L5257 -658L5366 -501L5578 -468L5590 -432L5526 -379L5469 -245L5497 -224L5522 -268Z"/><path class="st" d="M6638 -5539L6799 -5490L6646 -5374L6664 -5339L6569 -5220L6607 -5168L6700 -5137L6653 -5070L6699 -5045L6626 -4991L6630 -4909L6672 -4885L6649 -4804L6291 -4674L6265 -4726L6242 -4716L6252 -4659L6121 -4711L6129 -4740L5988 -4714L5955 -4667L5944 -4800L5893 -4862L5790 -4699L5709 -4720L5559 -4790L5586 -4938L5530 -4899L5493 -4816L5463 -4826L5452 -5160L5427 -5190L5469 -5424L5623 -5794L5831 -6052L5873 -6212L5811 -6270L5869 -6373L5866 -6463L6010 -6528L6032 -6591L6092 -6611L6082 -6664L6122 -6684L6122 -6787L6163 -6810L6101 -6878L6002 -6892L6065 -6939L6241 -6911L6350 -6824L6364 -6575L6333 -6428L6269 -6377L6295 -6345L6332 -6352L6335 -6304L6466 -6137L6611 -6156L6606 -6035L6526 -6026L6443 -5860L6584 -5728L6552 -5659Z"/><path class="st" d="M6841 -5489L6747 -5495L6794 -5734L6746 -5884L6863 -6099L6894 -6232L7106 -6305L7296 -6479L7397 -6495L7456 -6454L7590 -6479L7629 -6617L7567 -6674L7562 -6796L7647 -6925L7608 -7034L7634 -7112L7600 -7186L7739 -7407L7818 -7411L7924 -7523L7924 -7599L8063 -7553L8087 -7509L8032 -7407L8133 -7153L8086 -7094L8098 -6986L8161 -6842L8219 -6487L8299 -6442L8251 -6334L8261 -6278L8218 -6268L8224 -6174L8255 -6152L8240 -6070L8019 -5910L7981 -5848L7916 -5837L7882 -5761L7755 -5750L7668 -5680L7529 -5738L7459 -5729L7441 -5761L7340 -5728L7365 -5556L7304 -5447L7219 -5394L7164 -5407L7062 -5335L6990 -5326L6917 -5361Z"/><path class="st lit" d="M9731 -5780L9569 -5567L9542 -5594L9538 -5551L9361 -5337L9221 -5486L8876 -5700L9015 -5829L9232 -5676L9397 -5713L9493 -5797L9643 -5807Z"/><path class="st" d="M9813 -6481L9837 -6360L9819 -6297L9842 -6337L9851 -6288L9841 -6176L9718 -6228L9654 -6209L9635 -6152L9547 -6111L9393 -6112L9239 -5986L9195 -6022L9191 -6076L9138 -6072L9189 -6139L9183 -6194L9234 -6211L9234 -6241L9170 -6282L8965 -6145L8887 -6125L8862 -6169L8814 -6152L8768 -6196L8817 -6288L8766 -6405L8827 -6550L8935 -6506L9041 -6602L9180 -6642L9203 -6614L9104 -6455L9184 -6410L9250 -6442L9304 -6422L9323 -6361L9384 -6415L9390 -6533L9421 -6553L9546 -6502Z"/><path class="st" d="M8827 -6550L8766 -6405L8817 -6288L8768 -6196L8690 -6133L8505 -6275L8261 -6278L8251 -6334L8299 -6442L8219 -6487L8203 -6535L8161 -6842L8098 -6986L8086 -7094L8133 -7153L8032 -7407L8087 -7509L8083 -7565L8299 -7589L8442 -7569L8807 -7327L8858 -7320L9095 -7053L9173 -7026L9197 -6987L9060 -6923L8941 -6691L8812 -6584L8804 -6546Z"/><path class="st" d="M9361 -5337L9221 -5266L9097 -5090L8965 -5063L8910 -5114L8919 -5148L8855 -5250L8869 -5301L8929 -5287L8982 -5321L8990 -5478L8924 -5618L8939 -5640L9127 -5551Z"/><path class="st" d="M1919 -9011L1920 -9063L1736 -9078L1750 -9144L1688 -9262L1695 -9395L1528 -9582L1589 -9544L1719 -9533L1754 -9475L1952 -9484L2049 -9382L2100 -9409L2097 -9510L2203 -9552L2256 -9529L2431 -9570L2507 -9647L2586 -9644L2698 -9750L2682 -9837L2810 -9851L2874 -9800L2826 -9641L2954 -9603L2943 -9546L2997 -9477L2911 -9388L2864 -9133L2891 -9040L2936 -9013L2933 -8898L3074 -8766L3149 -8748L3177 -8445L2855 -8445L2776 -8317L2768 -8186L2657 -8146L2603 -8228L2553 -8245L2455 -8204L2416 -7986L2339 -8000L2163 -8166L2217 -8203L2143 -8387L2155 -8588L2180 -8608L2131 -8779L2086 -8832L2108 -8929Z"/><path class="st" d="M9731 -5780L9643 -5807L9493 -5797L9397 -5713L9232 -5676L9015 -5829L8876 -5700L8856 -5799L8831 -5787L8801 -5850L8764 -5809L8752 -5846L8563 -5941L8424 -5862L8423 -5821L8317 -5788L8300 -5718L8217 -5682L8180 -5693L8197 -5760L8157 -5780L8150 -5864L8019 -5910L8240 -6070L8255 -6152L8224 -6174L8218 -6268L8505 -6275L8661 -6132L8768 -6196L8814 -6152L8862 -6169L8887 -6125L8965 -6145L9170 -6282L9234 -6241L9234 -6211L9183 -6194L9189 -6139L9138 -6072L9191 -6076L9195 -6022L9239 -5986L9393 -6112L9547 -6111L9635 -6152L9654 -6209L9774 -6218L9843 -6152L9838 -6069Z"/><path class="st lit" d="M4621 -1100L4559 -1275L4509 -1311L4420 -1271L4383 -1330L4494 -1386L4441 -1393L4465 -1435L4436 -1448L4442 -1490L4465 -1474L4453 -1505L4499 -1528L4469 -1546L4461 -1682L4517 -1742L4550 -1887L4607 -1923L4640 -2027L4808 -2123L4996 -2101L5035 -2135L5218 -2096L5363 -2012L5572 -2015L5655 -1916L5659 -1748L5750 -1613L5730 -1522L5902 -1512L5934 -1492L5910 -1406L5950 -1432L5996 -1415L6013 -1356L6043 -1353L5955 -1274L5969 -1356L5936 -1352L5932 -1290L5863 -1322L5892 -1275L5956 -1261L5896 -1149L5763 -1151L5640 -1091L5552 -1153L5377 -1142L5354 -1097L5269 -1099L5224 -1068L5226 -996L5179 -972L4986 -1044Z"/><path class="st" d="M7700 -2503L7712 -2618L7751 -2661L7843 -2660L7909 -2805L7965 -2854L7976 -2946L7905 -3034L7986 -3042L7941 -3190L8041 -3241L8008 -3278L8138 -3291L8195 -3262L8328 -3154L8294 -2844L8255 -2778L8203 -2752L8134 -2611L8102 -2626L8129 -2599L8101 -2550L7994 -2461L7923 -2344L7733 -2406L7731 -2488Z"/><path class="st" d="M6911 -1831L6879 -1874L6900 -1934L7067 -2005L7056 -2036L6948 -2041L6901 -2098L7170 -2177L7371 -2174L7573 -2247L7551 -2271L7637 -2467L7700 -2503L7731 -2488L7733 -2406L7923 -2344L7890 -2276L7898 -2136L7719 -2074L7636 -2009L7649 -1938L7603 -1893L7353 -1907L7329 -1931L7348 -1995L7296 -1975L7304 -1905L7101 -1892L7205 -1908L7114 -1938L7044 -1900L7080 -1871L7017 -1861L7042 -1922L6992 -1926L6922 -1899L6919 -1869L6968 -1850Z"/><path class="st" d="M8935 -6506L8804 -6546L8812 -6584L8941 -6691L9060 -6923L9197 -6987L9382 -6897L9539 -6915L9674 -6883L9740 -6782L9813 -6481L9546 -6502L9421 -6553L9390 -6533L9384 -6415L9323 -6361L9304 -6422L9250 -6442L9184 -6410L9104 -6455L9203 -6614L9180 -6642L9041 -6602Z"/><path class="st" d="M1919 -9011L2108 -8929L2086 -8832L2131 -8779L2180 -8608L2155 -8588L2143 -8387L2217 -8203L2163 -8166L2339 -8000L2416 -7986L2455 -8204L2553 -8245L2603 -8228L2657 -8146L2768 -8186L2776 -8317L2855 -8445L3177 -8445L3182 -8285L3312 -8091L3517 -7941L3675 -7880L3772 -7813L3770 -7779L3840 -7783L3868 -7752L3299 -6520L3392 -6343L3326 -6209L3346 -6127L3283 -5950L2438 -5931L2408 -5953L2365 -5905L2294 -5928L2126 -6122L1901 -6135L1887 -6088L1779 -6008L1799 -5982L1743 -5938L1748 -5867L1566 -5848L1484 -5719L1446 -5768L1299 -5676L1253 -5717L1124 -5715L1097 -5649L1010 -5588L16 -6030L-624 -6168L-946 -6292L-916 -6384L-767 -6500L-799 -6603L-738 -6713L-720 -6883L-489 -7043L-184 -7114L-147 -7174L-92 -7193L-2 -7180L28 -7131L88 -7140L241 -8043L175 -8237L52 -8347L57 -8552L211 -8592L313 -8569L271 -8681L114 -8688L114 -8874L586 -8874L554 -8905L577 -8956L633 -8882L789 -8992L878 -8869L892 -8716L945 -8730L1075 -8610L1145 -8590L1305 -8659L1311 -8568L1411 -8644L1430 -8701L1711 -8827L1749 -8934L1814 -8941Z"/><path class="st lit" d="M3392 -6343L3531 -6097L3549 -5951L3774 -5775L5571 -5648L5469 -5424L5427 -5190L5452 -5160L5444 -4876L5493 -4816L5468 -4709L5387 -4576L5355 -4353L5298 -4226L5259 -4232L5167 -4163L5105 -3999L5006 -3969L4928 -3899L4893 -3865L4902 -3799L4798 -3706L4738 -3513L4787 -3387L4609 -3390L4539 -3420L4603 -3492L4621 -3599L4498 -3496L4432 -3483L4396 -3527L4351 -3526L4222 -3479L3976 -3615L3802 -3576L3704 -3445L3579 -3434L3528 -3506L3369 -3582L3339 -3744L3374 -3855L2881 -3861L2859 -4061L2763 -4171L2846 -4174L2838 -4304L2788 -4400L2807 -4482L2782 -4534L2713 -4570L2804 -4640L2949 -4932L2869 -5150L2919 -5211L2893 -5277L2789 -5287L2772 -5314L2476 -5321L2456 -5663L2478 -5689L2441 -5777L2473 -5891L2438 -5931L3283 -5950L3346 -6127L3326 -6209Z"/><path class="st" d="M6332 -3907L6097 -3914L6072 -3971L6102 -4067L6305 -4059L6335 -4033Z"/><path class="st" d="M1060 -5568L810 -5391L775 -5332L672 -5329L622 -5247L536 -5204L320 -5244L167 -5241L78 -5194L9 -5227L-19 -5204L-36 -5538L-12 -5576L-36 -5621L-11 -5661L-240 -5483L-461 -5471L-499 -5605L-750 -5630L-691 -5757L-852 -5928L-927 -6048L-911 -6097L-999 -6165L-918 -6239L-946 -6292L-624 -6168L16 -6030Z"/><path class="st" d="M2713 -4570L2624 -4623L2407 -4598L2316 -4711L2142 -4741L2066 -4833L1979 -4826L1906 -4877L1835 -4855L1704 -4874L1682 -4929L1535 -4998L1449 -5133L1418 -5231L1435 -5313L1401 -5380L1437 -5497L1410 -5639L1352 -5601L1317 -5623L1060 -5568L1010 -5588L1097 -5649L1124 -5715L1253 -5717L1299 -5676L1446 -5768L1484 -5719L1566 -5848L1748 -5867L1743 -5938L1799 -5982L1779 -6008L1887 -6088L1901 -6135L2126 -6122L2294 -5928L2365 -5905L2408 -5953L2473 -5891L2441 -5777L2478 -5689L2456 -5663L2476 -5321L2772 -5314L2789 -5287L2893 -5277L2919 -5211L2869 -5150L2949 -4932L2804 -4640Z"/><circle class="ring" style="animation-delay:0.00s" cx="4582" cy="-150" r="70"/><circle class="pin" style="animation-delay:0.60s" cx="4582" cy="-150" r="48"/><circle class="ring" style="animation-delay:0.35s" cx="5206" cy="-45" r="70"/><circle class="pin" style="animation-delay:0.65s" cx="5206" cy="-45" r="48"/><circle class="ring" style="animation-delay:0.70s" cx="4930" cy="434" r="70"/><circle class="pin" style="animation-delay:0.70s" cx="4930" cy="434" r="48"/><circle class="ring" style="animation-delay:1.05s" cx="4917" cy="-136" r="70"/><circle class="pin" style="animation-delay:0.75s" cx="4917" cy="-136" r="48"/><circle class="ring" style="animation-delay:1.40s" cx="4805" cy="-49" r="70"/><circle class="pin" style="animation-delay:0.80s" cx="4805" cy="-49" r="48"/><circle class="ring" style="animation-delay:1.75s" cx="4317" cy="12" r="70"/><circle class="pin" style="animation-delay:0.85s" cx="4317" cy="12" r="48"/><circle class="ring" style="animation-delay:2.10s" cx="3787" cy="-121" r="70"/><circle class="pin" style="animation-delay:0.90s" cx="3787" cy="-121" r="48"/><circle class="ring" style="animation-delay:0.00s" cx="5496" cy="-100" r="70"/><circle class="pin" style="animation-delay:0.95s" cx="5496" cy="-100" r="48"/><circle class="ring" style="animation-delay:0.35s" cx="4556" cy="-508" r="70"/><circle class="pin" style="animation-delay:1.00s" cx="4556" cy="-508" r="48"/><circle class="ring" style="animation-delay:0.70s" cx="5576" cy="-228" r="70"/><circle class="pin" style="animation-delay:1.05s" cx="5576" cy="-228" r="48"/><circle class="ring" style="animation-delay:1.05s" cx="5032" cy="-204" r="70"/><circle class="pin" style="animation-delay:1.10s" cx="5032" cy="-204" r="48"/><circle class="ring" style="animation-delay:1.40s" cx="5872" cy="-869" r="70"/><circle class="pin" style="animation-delay:1.15s" cx="5872" cy="-869" r="48"/><circle class="ring" style="animation-delay:1.75s" cx="5729" cy="-1309" r="70"/><circle class="pin" style="animation-delay:1.20s" cx="5729" cy="-1309" r="48"/><circle class="ring" style="animation-delay:2.10s" cx="6366" cy="-1821" r="70"/><circle class="pin" style="animation-delay:1.25s" cx="6366" cy="-1821" r="48"/><circle class="ring" style="animation-delay:0.00s" cx="5941" cy="-2174" r="70"/><circle class="pin" style="animation-delay:1.30s" cx="5941" cy="-2174" r="48"/><circle class="ring" style="animation-delay:0.35s" cx="6147" cy="-2479" r="70"/><circle class="pin" style="animation-delay:1.35s" cx="6147" cy="-2479" r="48"/><circle class="ring" style="animation-delay:0.70s" cx="6732" cy="-1767" r="70"/><circle class="pin" style="animation-delay:1.40s" cx="6732" cy="-1767" r="48"/><circle class="ring" style="animation-delay:1.05s" cx="7295" cy="-2254" r="70"/><circle class="pin" style="animation-delay:1.45s" cx="7295" cy="-2254" r="48"/><circle class="ring" style="animation-delay:1.40s" cx="4327" cy="-2221" r="70"/><circle class="pin" style="animation-delay:1.50s" cx="4327" cy="-2221" r="48"/><circle class="ring" style="animation-delay:1.75s" cx="9624" cy="-5643" r="70"/><circle class="pin" style="animation-delay:1.55s" cx="9624" cy="-5643" r="48"/><circle class="ring pfr" cx="4927" cy="-542" r="110"/><circle class="pf" cx="4927" cy="-542" r="95"/><g transform="translate(5097 -602) scale(1 1.7)"><rect class="pfbg" x="0" y="-150" width="1500" height="250" rx="125"/><text class="pflabel" x="120" y="30" font-size="190">Passo Fundo</text></g></svg></div></div>
+ <img class="abs a" src="go-white.png" alt="Go Company 360°" style="left:128px;top:128px;width:460px">
+ <h2 class="abs slogan" style="left:128px;top:230px;width:900px"><span class="ln"><span class="w" style="--d:.25s">Para quem <b>constrói</b>,</span></span><br><span class="ln"><span class="w" style="--d:.4s">para quem <b>vende</b></span></span><br><span class="ln"><span class="w" style="--d:.55s">e para quem <b>investe</b>.</span></span></h2>
+ <div class="abs stats" style="left:128px;top:560px">
+  <div class="stat a" style="--d:.7s"><div class="n"><small>R$ </small><span data-n="6">6</span> bi<small>+</small></div><div class="l">em VGV comercializado</div></div>
+  <div class="stat a" style="--d:.8s"><div class="n"><span data-n="50">50</span> mil<small>+</small></div><div class="l">corretores na nossa comunidade</div></div>
+  <div class="stat a" style="--d:.9s"><div class="n"><span data-n="8">8</span></div><div class="l">estados</div></div>
+  <div class="stat a" style="--d:1s"><div class="n"><span data-n="32">32</span></div><div class="l">cidades</div></div>
+ </div>
+ <div class="abs f" style="left:128px;top:960px;--d:1.3s"><span class="igl"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor"/></svg>@gocompany360</span></div>
+</section>
+<section class="slide vid" data-t="Vídeo do nome" data-tr="fade">
+ <video playsinline preload="auto"><source src="img/video-do-nome.mp4" type="video/mp4"><source src="https://espelho-ribeiras.pages.dev/videos/video-do-nome.mp4" type="video/mp4"></video>
+ <div class="vload" hidden><i></i><span>Carregando vídeo</span></div>
+ <button type="button" class="vplay" hidden aria-label="Reproduzir vídeo"></button>
+ <button type="button" class="som" hidden>Ativar som</button>
+</section>
+<section class="slide" data-t="Ribeiras Coast Life" data-tr="iris">
+ <div class="bg kb" style="background-image:url(img2/capa-ribeiras.jpg);background-position:center 40%"></div>
+ <div class="shade" style="background:radial-gradient(820px 480px at 50% 44%,rgba(8,20,40,.62),rgba(8,20,40,.12) 72%),linear-gradient(0deg,rgba(6,14,28,.7),rgba(6,14,28,0) 40%)"></div>
+ <img class="abs a" src="img/logo-ribeiras.png" style="left:735px;width:450px;top:230px;--d:.3s;filter:drop-shadow(0 6px 30px rgba(0,0,0,.6))" alt="Ribeiras Coast Life">
+ <div class="abs a tag" style="left:0;right:0;text-align:center;top:620px;--d:.7s;text-shadow:0 3px 24px rgba(0,0,0,.7)">O próximo capítulo de Torres começa aqui.</div>
+ <div class="abs rule grow" style="left:905px;top:705px;--d:1s"></div>
+ <div class="abs a" style="left:0;right:0;text-align:center;top:735px;--d:1.1s"><span class="kick">Torres · Rio Grande do Sul</span></div>
+</section>
+<section class="slide" data-t="O território" data-tr="zoom">
+ <video class="bgv" src="baloes-torres.mp4" muted loop playsinline preload="auto" poster="img2/por-do-sol.jpg"></video>
+ <div class="shade" style="background:linear-gradient(0deg,rgba(5,12,24,.95) 0%,rgba(8,20,42,.78) 38%,rgba(8,20,42,.15) 70%,rgba(8,20,42,0) 100%),linear-gradient(90deg,rgba(5,12,24,.5),rgba(5,12,24,0) 60%)"></div>
+ <div class="abs kick a" style="left:128px;top:370px">Torres · RS</div>
+ <h2 class="abs display" style="left:124px;top:418px"><span class="ln"><span class="w" style="--d:.2s">A última oportunidade</span></span><br><span class="ln"><span class="w" style="--d:.35s">de <em>expansão</em>.</span></span></h2>
+ <p class="abs lead a" style="left:128px;top:672px;--d:.55s">Na face mais bela e natural de Torres.</p>
+ <div class="abs a" style="left:128px;top:790px;--d:.75s"><div class="mega"><span data-n="98">98</span>%</div><div class="kick cream">do estoque de Torres já vendido</div></div>
+ <div class="abs a" style="left:700px;top:790px;--d:.9s"><div class="mega">2022</div><div class="kick cream">último lançamento de lotes</div></div>
+</section>
+<section class="slide" data-t="O conceito" data-tr="curtain">
+ <div class="show"><div class="shot on"><i style="background-image:url(img/bg-conceito.jpg)"></i></div><div class="shot"><i style="background-image:url(img2/orla-caminhada.jpg)"></i></div><div class="shot"><i style="background-image:url(img2/casa-mata.jpg)"></i></div></div><div class="sdots"><b></b><b></b><b></b></div><div class="shade rich"></div>
+ <div class="abs kick a" style="left:128px;top:300px">O conceito</div>
+ <h2 class="abs display" style="left:124px;top:350px"><span class="ln"><span class="w" style="--d:.2s">O <em>wellness</em> além</span></span><br><span class="ln"><span class="w" style="--d:.35s">do equipamento.</span></span></h2>
+ <p class="abs lead a" style="left:128px;top:610px;width:880px;--d:.55s">Aqui o bem-estar nasce do lugar: rio, lagos e mar. Longevidade com qualidade, em movimento, descanso e natureza.</p>
+ <div class="abs pills a" style="left:128px;top:790px;--d:.8s"><span>Wellness</span><span>Exclusividade</span><span>Náutica</span></div>
+</section>
+<section class="slide" data-t="Uma nova centralidade" data-tr="zoom">
+ <div class="bg kb" style="background-image:url(img/bg-campanha.jpg)"></div>
+ <div class="shade" style="background:linear-gradient(270deg,rgba(6,14,28,.96) 0%,rgba(10,26,52,.85) 32%,rgba(16,40,74,.3) 58%,rgba(16,40,74,0) 75%)"></div>
+ <div class="abs" style="left:1100px;top:200px;width:700px">
+  <div class="kick a">O bairro</div>
+  <h2 class="display a" style="--d:.15s;font-size:104px">Uma nova <em>centralidade</em>.</h2>
+  <div class="mega a" style="--d:.35s;margin-top:26px">140<small> ha+</small></div>
+  <div class="rows">
+   <div class="row a" style="--d:.55s"><b>Golf Club</b><span>100.000 m²</span></div>
+   <div class="row a" style="--d:.65s"><b>Marina Club</b><span>60.000 m²</span></div>
+   <div class="row a" style="--d:.75s"><b>Parque Ribeiras</b><span>Parque público à beira-rio</span></div>
+  </div>
+  <p class="note a" style="--d:.95s">Quem compra um lote vira sócio dos dois clubes, com livre acesso e uso.</p>
+ </div>
+</section>
+<section class="slide" data-t="Escala rara" data-tr="rise">
+ <div class="show"><div class="shot on"><i style="background-image:url(img2/alameda.jpg)"></i></div><div class="shot"><i style="background-image:url(img/bg-experiencias.jpg)"></i></div></div><div class="sdots"><b></b><b></b></div>
+ <div class="shade" style="background:linear-gradient(0deg,rgba(6,14,28,.97) 0%,rgba(8,20,40,.85) 50%,rgba(12,30,58,.55))"></div>
+ <div class="abs kick a" style="left:128px;top:150px">O primeiro empreendimento</div>
+ <img class="abs a" src="img/logo-ribeiras.png" style="left:128px;top:200px;width:300px;--d:.15s" alt="Ribeiras Coast Life">
+ <h2 class="abs display a" style="left:520px;top:280px;font-size:96px;--d:.3s">Viva em uma <em>escala rara</em>.</h2>
+ <div class="abs grid6" style="left:128px;top:560px;width:1664px">
+  <div class="g a" style="--d:.5s"><div class="mega">42,7<small> ha</small></div><div class="kick cream">área total</div></div>
+  <div class="g a" style="--d:.6s"><div class="mega"><span data-n="290">290</span></div><div class="kick cream">lotes, somente</div></div>
+  <div class="g a" style="--d:.7s"><div class="mega">437<small> m²</small></div><div class="kick cream">lote médio</div></div>
+  <div class="g a" style="--d:.8s"><div class="mega">1,6<small> km</small></div><div class="kick cream">de frente de rio</div></div>
+  <div class="g a" style="--d:.9s"><div class="mega">44.385<small> m²</small></div><div class="kick cream">de lagos</div></div>
+  <div class="g a" style="--d:1s"><div class="mega">26.639<small> m²</small></div><div class="kick cream">de lazer nos clubes</div></div>
+ </div>
+</section>
+<section class="slide areas" data-t="Pórtico" data-tr="wipe">
+ <div class="show"><div class="shot on"><i style="background-image:url(img/portico.jpg)"></i></div><div class="shot"><i style="background-image:url(img2/alameda.jpg)"></i></div><div class="shot"><i style="background-image:url(img/bg-caminho.jpg)"></i></div></div><div class="sdots"><b></b><b></b><b></b></div><div class="shade rich"></div>
+ <div class="abox">
+  <div class="kick a">Chegada</div>
+  <h2 class="aname a" style="--d:.15s">Pórtico</h2>
+  
+  <p class="lead a" style="--d:.5s">Segurança e conforto desde o primeiro acesso.</p>
+  <div class="icons c3"><div class="it a" style="--d:0.60s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z M9 12l2 2 4-4"/></svg><span>Guarita com vidro blindado</span></div><div class="it a" style="--d:0.66s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V8h3v12M6 11h15M9 11l2-3M13 11l2-3M17 11l2-3"/></svg><span>Portaria de moradores e de visitantes</span></div><div class="it a" style="--d:0.72s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 15a4 4 0 100-8 4 4 0 000 8zM11.5 11H21M18 11v3M15 11v2"/></svg><span>Portaria de serviço separada</span></div><div class="it a" style="--d:0.78s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"/></svg><span>Lockers para encomendas</span></div><div class="it a" style="--d:0.84s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z"/></svg><span>Ambulatório</span></div><div class="it a" style="--d:0.90s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21L10 3M17 21L14 3M12 6v2M12 11v2M12 16v3"/></svg><span>Avenida de 22 m com canteiro central</span></div></div>
+ </div>
+</section>
+<section class="slide areas" data-t="Social Club" data-tr="curtain">
+ <div class="show"><div class="shot on"><i style="background-image:url(img/social-1.jpg)"></i></div><div class="shot"><i style="background-image:url(img2/social-piscina.jpg)"></i></div><div class="shot"><i style="background-image:url(img/social-2.jpg)"></i></div><div class="shot"><i style="background-image:url(img/social-3.jpg)"></i></div><div class="shot"><i style="background-image:url(img/social-4.jpg)"></i></div></div><div class="sdots"><b></b><b></b><b></b><b></b><b></b></div><div class="shade rich"></div>
+ <div class="abox">
+  <div class="kick a">Clube · 01</div>
+  <h2 class="aname a" style="--d:.15s">Social Club</h2>
+  <div class="abig a" style="--d:.35s">7.127<small>m² de clube</small></div>
+  <p class="lead a" style="--d:.5s">O coração do Ribeiras, entre o lago e o rio.</p>
+  <div class="icons c3"><div class="it a" style="--d:0.60s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c2 0 2 1.5 5 1.5S10 17 12 17s3 1.5 5 1.5 3-1.5 5-1.5M7 15V6a2 2 0 014 0M13 15V6a2 2 0 014 0M7 9h6M7 12h6"/></svg><span>Piscina externa com raia de 25 m</span></div><div class="it a" style="--d:0.66s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 2-2 7 1 9v9"/></svg><span>Restaurante</span></div><div class="it a" style="--d:0.72s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-6 8zM12 11v8M8 21h8"/></svg><span>Bar externo</span></div><div class="it a" style="--d:0.78s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5a2.3 2.3 0 100-4.6 2.3 2.3 0 000 4.6zM8 21l2-7-3-3 5-2 5 2-3 3 2 7"/></svg><span>Espaço kids e teens</span></div><div class="it a" style="--d:0.84s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c2 0 2 2 5 2s3-2 5-2 2 2 5 2 3-2 5-2M2 15c2 0 2 2 5 2s3-2 5-2 2 2 5 2 3-2 5-2"/></svg><span>Lago artificial com decks</span></div><div class="it a" style="--d:0.90s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a2 2 0 100-4 2 2 0 000 4zM12 6v15M5 13a7 7 0 0014 0M8.5 10h7"/></svg><span>Trapiche e atracadouro</span></div><div class="it a" style="--d:0.96s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-3 5H6zM6 15V9h8l4 6M10 9V4"/></svg><span>Ponto de saída do catamarã</span></div></div>
+ </div>
+</section>
+<section class="slide areas" data-t="Wellness Club" data-tr="iris">
+ <div class="show"><div class="shot on"><i style="background-image:url(img/wellness-1.jpg)"></i></div><div class="shot"><i style="background-image:url(img/sports-1.jpg)"></i></div><div class="shot"><i style="background-image:url(img/wellness-2.jpg)"></i></div><div class="shot"><i style="background-image:url(img/sports-2.jpg)"></i></div><div class="shot"><i style="background-image:url(img/sports-3.jpg)"></i></div><div class="shot"><i style="background-image:url(img/sports-4.jpg)"></i></div></div><div class="sdots"><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="shade rich"></div>
+ <div class="abox">
+  <div class="kick a">Clube · 02</div>
+  <h2 class="aname a" style="--d:.15s">Wellness Club</h2>
+  <div class="abig a" style="--d:.35s">10.054<small>m² de esporte e bem-estar</small></div>
+  <p class="lead a" style="--d:.5s">Movimento, descanso e cuidado no mesmo lugar, com todas as quadras, campos e áreas fechadas.</p>
+  <div class="icons c3"><div class="it a" style="--d:0.60s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg><span>Academia de 300 m²</span></div><div class="it a" style="--d:0.66s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 5 7 5 10a5 5 0 01-10 0c0-3 2-6 5-10z"/></svg><span>Piscina semiolímpica com spa</span></div><div class="it a" style="--d:0.72s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 01-10 0c0-3 2-4 2-7 2 1 3 3 3 5"/></svg><span>Sauna seca e úmida</span></div><div class="it a" style="--d:0.78s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20c-5 0-9-3-9-7 3 0 6 2 9 7zM12 20c5 0 9-3 9-7-3 0-6 2-9 7zM12 20c-2-4-2-9 0-14 2 5 2 10 0 14z"/></svg><span>2 salas de massagem</span></div><div class="it a" style="--d:0.84s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 4l3 2 3-2M9 20l3-2 3 2"/></svg><span>Recovery com banheira de gelo</span></div><div class="it a" style="--d:0.90s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3a6 6 0 110 12 6 6 0 010-12zM10 13.5L3 21"/></svg><span>2 quadras de padel padrão Premier</span></div><div class="it a" style="--d:0.96s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 110 18 9 9 0 010-18zM5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11"/></svg><span>2 quadras de tênis no saibro ATP</span></div><div class="it a" style="--d:1.02s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14M3 12h18"/></svg><span>Pickleball e meia quadra de basquete</span></div><div class="it a" style="--d:1.08s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 110 18 9 9 0 010-18zM5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11"/></svg><span>Futebol 7 e campo infantil</span></div><div class="it a" style="--d:1.14s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></svg><span>Mercado e loja esportiva</span></div><div class="it a" style="--d:1.20s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 100-6 3 3 0 000 6zM16 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s6 2 6 5M12 20c.5-3 2.5-5 4-5 3 0 6 2 6 5"/></svg><span>Salão de festas para 200 pessoas</span></div><div class="it a" style="--d:1.26s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16v-5l2-5h10l2 5v5M3 16h18v3H3zM7.5 13h.01M16.5 13h.01"/></svg><span>Estacionamento com 43 vagas</span></div></div>
+ </div>
+</section>
+<section class="slide areas" data-t="Fishing Club" data-tr="wipe">
+ <div class="show"><div class="shot on"><i style="background-image:url(img/fishing-1.jpg)"></i></div><div class="shot"><i style="background-image:url(img2/pesca-barco.jpg)"></i></div><div class="shot"><i style="background-image:url(img/fishing-2.jpg)"></i></div></div><div class="sdots"><b></b><b></b><b></b></div><div class="shade rich"></div>
+ <div class="abox">
+  <div class="kick a">Clube · 03</div>
+  <h2 class="aname a" style="--d:.15s">Fishing Club</h2>
+  <div class="abig a" style="--d:.35s">8.776<small>m² de clube</small></div>
+  <p class="lead a" style="--d:.5s">Para quem vive o rio de verdade.</p>
+  <div class="icons c3"><div class="it a" style="--d:0.60s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M3 19l15-9M9 9h6l3 2"/></svg><span>Rampa para barcos de pesca</span></div><div class="it a" style="--d:0.66s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a2 2 0 100-4 2 2 0 000 4zM12 6v15M5 13a7 7 0 0014 0M8.5 10h7"/></svg><span>Atracadouro</span></div><div class="it a" style="--d:0.72s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16a8 8 0 01-16 0zM8 17.5L6 21M16 17.5l2 3.5M9 3c0 1 1 1 1 2s-1 1-1 2M14 3c0 1 1 1 1 2s-1 1-1 2"/></svg><span>Gourmet com churrasqueira</span></div><div class="it a" style="--d:0.78s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M9 21h6M10 17h4v4h-4z"/></svg><span>Sala de troféus</span></div><div class="it a" style="--d:0.84s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10"/></svg><span>45 boxes cobertos, à parte</span></div><div class="it a" style="--d:0.90s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Água e energia nas vagas</span></div><div class="it a" style="--d:0.96s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z"/></svg><span>Deck com vista para o rio</span></div></div>
+ </div>
+</section>
+<section class="slide areas" data-t="Beach Tennis Center" data-tr="curtain">
+ <div class="show"><div class="shot on"><i style="background-image:url(img2/beach-coberto.jpg)"></i></div><div class="shot"><i style="background-image:url(img/beach-1.jpg)"></i></div><div class="shot"><i style="background-image:url(img/beach-2.jpg)"></i></div><div class="shot"><i style="background-image:url(img/beach-3.jpg)"></i></div></div><div class="sdots"><b></b><b></b><b></b><b></b></div><div class="shade rich"></div>
+ <div class="abox">
+  <div class="kick a">Clube · 04</div>
+  <h2 class="aname a" style="--d:.15s">Beach Tennis</h2>
+  <div class="abig a" style="--d:.35s">2.649<small>m² de quadras</small></div>
+  <p class="lead a" style="--d:.5s">O esporte do litoral, à beira do lago.</p>
+  <div class="icons c3"><div class="it a" style="--d:0.60s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14M3 12h18"/></svg><span>5 quadras, cobertas e descobertas</span></div><div class="it a" style="--d:0.66s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16a8 8 0 01-16 0zM8 17.5L6 21M16 17.5l2 3.5M9 3c0 1 1 1 1 2s-1 1-1 2M14 3c0 1 1 1 1 2s-1 1-1 2"/></svg><span>Espaço gourmet integrado</span></div><div class="it a" style="--d:0.72s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c2 0 2 2 5 2s3-2 5-2 2 2 5 2 3-2 5-2M2 15c2 0 2 2 5 2s3-2 5-2 2 2 5 2 3-2 5-2"/></svg><span>Conexão direta com o lago</span></div></div>
+ </div>
+</section>
+<section class="slide areas" data-t="Marina Club" data-tr="zoom">
+ <div class="show"><div class="shot on"><i style="background-image:url(img2/marina.jpg)"></i></div><div class="shot"><i style="background-image:url(img/exp-casa.jpg)"></i></div><div class="shot"><i style="background-image:url(img/bg-campanha.jpg)"></i></div></div><div class="sdots"><b></b><b></b><b></b></div><div class="shade rich"></div>
+ <div class="abox">
+  <div class="kick a">Âncora · Náutica</div>
+  <h2 class="aname a" style="--d:.15s">A maior marina do <em>RS</em>.</h2>
+  <div class="abig a" style="--d:.35s">60.000<small>m² de marina</small></div>
+  <p class="lead a" style="--d:.5s">O rio Mampituba como extensão de casa.</p>
+  <div class="icons c2"><div class="it a" style="--d:0.60s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 15a4 4 0 100-8 4 4 0 000 8zM11.5 11H21M18 11v3M15 11v2"/></svg><span>Proprietário conveniado automaticamente</span></div><div class="it a" style="--d:0.66s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a2 2 0 100-4 2 2 0 000 4zM12 6v15M5 13a7 7 0 0014 0M8.5 10h7"/></svg><span>Livre acesso e uso</span></div><div class="it a" style="--d:0.72s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-3 5H6zM6 15V9h8l4 6M10 9V4"/></svg><span>Serviços náuticos contratados à parte</span></div><div class="it a" style="--d:0.78s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M9 3v4M15 3v4"/></svg><span>Entrega em dezembro de 2029</span></div></div>
+ </div>
+</section>
+<section class="slide areas" data-t="Golf Club" data-tr="iris">
+ <div class="show"><div class="shot on"><i style="background-image:url(img2/golf.jpg)"></i></div></div><div class="shade rich"></div>
+ <div class="abox">
+  <div class="kick a">Âncora · Golfe</div>
+  <h2 class="aname a" style="--d:.15s">Golfe na porta de <em>casa</em>.</h2>
+  <div class="abig a" style="--d:.35s">100.000<small>m² de Golf Club</small></div>
+  <p class="lead a" style="--d:.5s">Um campo de golfe dentro do bairro, à beira do rio.</p>
+  <div class="icons c1"><div class="it a" style="--d:0.60s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3M6 4l11 3-11 4M3 21h6"/></svg><span>Proprietário vira sócio do golfe</span></div><div class="it a" style="--d:0.66s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2"/></svg><span>Em uso a partir do 2º semestre de 2027</span></div><div class="it a" style="--d:0.72s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 100-6M22 21c0-3-2-5-5-5.5"/></svg><span>Convidados pagam só pelo uso</span></div></div>
+ </div>
+</section>
+<section class="slide areas" data-t="Catamarã exclusivo" data-tr="curtain">
+ <div class="show"><div class="shot on"><i style="background-image:url(img2/catamara.jpg)"></i></div><div class="shot"><i style="background-image:url(img/exp-catamara.jpg)"></i></div></div><div class="sdots"><b></b><b></b></div><div class="shade rich"></div>
+ <div class="abox">
+  <div class="kick a">Experiência Ribeiras</div>
+  <h2 class="aname a" style="--d:.15s">Catamarã <em>exclusivo</em>.</h2>
+  <div class="abig a" style="--d:.35s">12<small>minutos até a orla</small></div>
+  <p class="lead a" style="--d:.5s">Conexão privilegiada com a orla gastronômica de Torres.</p>
+  <div class="icons c3"><div class="it a" style="--d:0.60s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2"/></svg><span>Saídas a cada 30 minutos</span></div><div class="it a" style="--d:0.66s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 2-2 7 1 9v9"/></svg><span>Praia e restaurantes</span></div><div class="it a" style="--d:0.72s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16v-5l2-5h10l2 5v5M3 16h18v3H3zM7.5 13h.01M16.5 13h.01"/></svg><span>Sem pegar o carro</span></div></div>
+ </div>
+</section>
+<section class="slide areas" data-t="Clube do Rio" data-tr="wipe">
+ <div class="show"><div class="shot on"><i style="background-image:url(img2/clube-rio.jpg)"></i></div><div class="shot"><i style="background-image:url(img/bg-rio.jpg)"></i></div></div><div class="sdots"><b></b><b></b></div><div class="shade rich"></div>
+ <div class="abox">
+  <div class="kick a">Experiência Ribeiras</div>
+  <h2 class="aname a" style="--d:.15s">Clube <em>do Rio</em>.</h2>
+  
+  <p class="lead a" style="--d:.5s">Um clube à beira do Mampituba, de uso exclusivo dos condôminos.</p>
+  <div class="icons c3"><div class="it a" style="--d:0.60s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a2 2 0 100-4 2 2 0 000 4zM12 6v15M5 13a7 7 0 0014 0M8.5 10h7"/></svg><span>Atracadouro a partir de jan/2030</span></div><div class="it a" style="--d:0.66s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 15a4 4 0 100-8 4 4 0 000 8zM11.5 11H21M18 11v3M15 11v2"/></svg><span>Exclusivo dos condôminos</span></div><div class="it a" style="--d:0.72s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M9 3v4M15 3v4"/></svg><span>Entrega final em 2032</span></div></div>
+ </div>
+</section>
+<section class="slide areas" data-t="Clube de Praia" data-tr="zoom">
+ <div class="show"><div class="shot on"><i style="background-image:url(img2/praia.jpg)"></i></div><div class="shot"><i style="background-image:url(img/exp-praia.jpg)"></i></div></div><div class="sdots"><b></b><b></b></div><div class="shade rich"></div>
+ <div class="abox">
+  <div class="kick a">Experiência Ribeiras</div>
+  <h2 class="aname a" style="--d:.15s">Clube de Praia na <em>Beira-Mar</em>.</h2>
+  
+  <p class="lead a" style="--d:.5s">Espaço exclusivo dos moradores na Av. Beira-Mar.</p>
+  <div class="icons c3"><div class="it a" style="--d:0.60s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0118 0zM12 12v7a2 2 0 004 0M12 3v0"/></svg><span>Serviço de praia a partir de jan/2027</span></div><div class="it a" style="--d:0.66s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 100-6M22 21c0-3-2-5-5-5.5"/></svg><span>Área de estar, banheiros e apoio</span></div><div class="it a" style="--d:0.72s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a5 5 0 100-10 5 5 0 000 10zM12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Estrutura completa no verão 2027/28</span></div></div>
+ </div>
+</section>
+<section class="slide areas" data-t="Parceria 20Barra9" data-tr="rise">
+ <div class="show"><div class="shot on"><i style="background-image:url(img2/restaurante-20b9.jpg);background-position:center 40%"></i></div></div><div class="shade rich"></div>
+ <div class="abox">
+  <div class="kick a">Parceria no plantão de vendas</div>
+  <div class="a" style="--d:.15s;margin-top:24px"><span class="brand20">20<em>Barra</em>9</span></div>
+  <p class="lead a" style="--d:.45s;margin-top:30px">Todo o fluxo de um público qualificado, com perfil de compra alinhado ao empreendimento, passando pelo plantão do Ribeiras.</p>
+  <div class="icons c2"><div class="it a" style="--d:.7s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 100-6M22 21c0-3-2-5-5-5.5"/></svg><span>Público qualificado</span></div><div class="it a" style="--d:.8s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>Experiência e gastronomia</span></div></div>
+ </div>
+</section>
+<section class="slide prize" data-t="Condições para o corretor" data-tr="zoom">
+ <div class="bg" style="background-image:url(img/bg-textura.jpg);opacity:.35"></div>
+ <div class="shade" style="background:radial-gradient(1100px 700px at 25% 30%,rgba(20,44,80,.85),rgba(6,14,28,.95) 70%)"></div>
+ <div class="abs kick a" style="left:128px;top:110px">Condições e premiações · Corretor</div>
+ <h2 class="abs teaser" data-out="1" style="left:128px;top:380px;width:1500px">O que o Ribeiras<br>entrega para <em>quem vende</em>?</h2>
+ <div class="abs" style="left:128px;top:250px">
+  <div class="st " data-s="1" style="--sd:0s"><div class="kick cream" style="margin:0">Corretagem imobiliária</div><div class="megap"><b data-n="6">6</b>%</div><div class="cap">em toda venda</div></div>
+ </div>
+ <div class="abs facts" style="left:860px;top:270px;width:930px"><div class="st fact" data-s="2" style="--sd:0.0s"><i class="frule"></i><b>100%</b><span>Corretagem sobre 100%<br>do valor da venda</span></div><div class="st fact" data-s="2" style="--sd:0.12s"><i class="frule"></i><b>Toda venda</b><span>Para todas as praças<br>e canais</span></div><div class="st fact" data-s="2" style="--sd:0.24s"><i class="frule"></i><b>Até 2 h</b><span>Contrato emitido após<br>a proposta oficial</span></div><div class="st fact" data-s="2" style="--sd:0.36s"><i class="frule"></i><b>Até 24 h</b><span>Comissão paga<br>após a entrada</span></div></div>
+ <div class="abs bl" style="left:128px;top:770px;width:1664px">
+  <div class="st blbox" data-s="3" style="--sd:0s">
+   <div class="blk"><span class="kick" style="margin:0">Bateu-levou</span><div class="blv">R$ <b data-n="5000">5.000</b></div><div class="cap">por lote, para o corretor, além da corretagem</div></div>
+   <div class="bli"><b>Vendeu, recebeu.</b><span>Com a comissão, sem meta</span></div>
+   <div class="bli"><b>Até 15 de janeiro</b><span>Toda venda com ato pago<br>de 18/11/2026 a 15/01/2027</span></div>
+  </div>
+ </div>
+</section>
+<section class="slide prize" data-t="Meta 70%" data-tr="rise">
+ <div class="bg" style="background-image:url(img/bg-textura.jpg);opacity:.35"></div>
+ <div class="shade" style="background:radial-gradient(1100px 700px at 25% 30%,rgba(20,44,80,.85),rgba(6,14,28,.95) 70%)"></div>
+ <div class="abs kick a" style="left:128px;top:110px">Condições e premiações · Meta</div>
+ <h2 class="abs teaser" data-out="1" style="left:128px;top:380px;width:1500px">Uma meta.<br>E um prêmio de <em>R$ ???</em></h2>
+ <div class="abs" style="left:128px;top:240px;width:880px">
+  <div class="st " data-s="1" style="--sd:0s"><div class="megap"><b data-n="70">70</b>%</div><div class="cap" style="font-size:30px">150 lotes até 15/03/2027</div><div class="pace">1,3 lote por dia <i>·</i> 9 lotes por semana</div></div>
+  <div class="st " data-s="2" style="--sd:0s" ><i class="frule" style="margin-top:56px"></i><div class="lib">Batendo a meta, libera:</div><div class="cap">Ranking das imobiliárias<br>+ sorteio dos cheques</div></div>
+ </div>
+ <div class="abs chbox-w" style="left:1060px;top:200px;width:740px">
+  <div class="st chbox" data-s="2" style="--sd:0.25s">
+   <div class="kick" style="text-align:center;margin:0;font-size:20px">Sorteio de cheques</div>
+   <div class="chtot">R$ <b data-n="270">270</b> mil</div>
+   <div class="cap" style="text-align:center">53 cheques · uma venda = um cupom</div>
+   <div class="chl"><div class="st chq" data-s="3" style="--sd:0.0s"><b>R$ 10.000</b><span>3 cheques</span></div><div class="st chq" data-s="3" style="--sd:0.14s"><b>R$ 7.000</b><span>15 cheques</span></div><div class="st chq" data-s="3" style="--sd:0.28s"><b>R$ 5.000</b><span>15 cheques</span></div><div class="st chq" data-s="3" style="--sd:0.42000000000000004s"><b>R$ 3.000</b><span>20 cheques</span></div></div>
+  </div>
+ </div>
+</section>
+<section class="slide prize" data-t="Super meta 85%" data-tr="wipe">
+ <div class="bg" style="background-image:url(img/bg-textura.jpg);opacity:.35"></div>
+ <div class="shade" style="background:radial-gradient(1100px 700px at 25% 30%,rgba(20,44,80,.85),rgba(6,14,28,.95) 70%)"></div>
+ <div class="st carp" data-s="3" style="--sd:0s"><img src="img2/jetour-t1.jpg" alt="Jetour T1"></div>
+ <div class="abs kick a" style="left:128px;top:110px">Condições e premiações · Super meta</div>
+ <h2 class="abs teaser" data-out="1" style="left:128px;top:380px;width:1500px">E se a gente<br>for <em>além</em>?</h2>
+ <div class="abs" style="left:128px;top:270px;width:860px">
+  <div class="st " data-s="1" style="--sd:0s"><div class="megap"><b data-n="85">85</b>%</div><div class="cap" style="font-size:30px">183 lotes até 15/03/2027</div><div class="pace">1,6 lote por dia <i>·</i> 11 lotes por semana</div></div>
+  <div class="st " data-s="2" style="--sd:0s"><i class="frule" style="margin-top:56px"></i><div class="lib">Super meta atingida:</div></div>
+  <div class="st " data-s="3" style="--sd:0.35s"><div class="car">Jetour <b>T1</b></div><div class="cap" style="font-size:20px">Sorteio entre corretores<br>uma venda = um cupom</div></div>
+ </div>
+</section>
+<section class="slide prize" data-t="Ranking das imobiliárias" data-tr="iris">
+ <div class="bg" style="background-image:url(img/bg-textura.jpg);opacity:.35"></div>
+ <div class="shade" style="background:radial-gradient(1100px 700px at 25% 30%,rgba(20,44,80,.85),rgba(6,14,28,.95) 70%)"></div>
+ <div class="abs a" style="left:0;top:120px;width:1920px;text-align:center"><div class="kick" style="margin:0">Ranking das imobiliárias · por VGV vendido</div><h2 class="ptitle">Prêmios para as <em>imobiliárias</em></h2></div>
+ <div class="abs podium" style="left:300px;top:320px;width:1320px;height:620px">
+  <div class="pcol p2" ><div class="st plab" data-s="2" style="--sd:0s"><b>R$ 150 mil</b><span>Vice-campeã</span></div><div class="st pbar" data-s="2" style="--sd:0.1s"><i>2º</i></div></div>
+  <div class="pcol p1" ><div class="st plab" data-s="3" style="--sd:0.45s"><b>R$ 220 mil</b><span>Campeã</span></div><div class="st pbar" data-s="3" style="--sd:0s"><i>1º</i></div></div>
+  <div class="pcol p3" ><div class="st plab" data-s="1" style="--sd:0s"><b>R$ 80 mil</b><span>Terceiro lugar</span></div><div class="st pbar" data-s="1" style="--sd:0.1s"><i>3º</i></div></div>
+ </div>
+ <div class="abs" style="left:0;top:975px;width:1920px;text-align:center"><div class="st " data-s="4" style="--sd:0s"><span class="kick" style="font-size:26px">+ sorteio surpresa</span></div></div>
+</section>
+<section class="slide price" data-t="Valores e condições" data-tr="zoom">
+ <div class="bg" style="background-image:url(img/bg-textura.jpg);opacity:.35"></div>
+ <div class="shade" style="background:radial-gradient(1100px 700px at 25% 30%,rgba(20,44,80,.85),rgba(6,14,28,.95) 70%)"></div>
+ <div class="abs kick a" style="left:128px;top:110px">Valores e condições</div>
+ <h2 class="abs teaser" data-out="1" style="left:128px;top:380px;width:1500px">Quanto vale viver<br>o <em>Ribeiras</em>?</h2>
+ <div class="abs" style="left:124px;top:150px"><div class="st " data-s="1" style="--sd:0s"><span class="pfrom">A partir de</span><span class="pval">R$ <b data-n="619">619</b> mil</span></div></div>
+ <div class="abs" style="left:1090px;top:190px"><div class="st " data-s="2" style="--sd:0s"><div class="kick cream" style="margin:0">Lotes de</div><div class="psize">390 m² <i>a</i> 765 m²</div></div></div>
+ <div class="abs types" style="left:128px;top:440px;width:1664px"><div class="st tp" data-s="3" style="--sd:0.0s"><b>Lote Muro</b><span>390 a 515 m²</span><em>R$ 619 mil</em></div><div class="st tp" data-s="3" style="--sd:0.1s"><b>Lote Água</b><span>390 a 589 m²</span><em>R$ 639 mil</em></div><div class="st tp" data-s="3" style="--sd:0.2s"><b>Água Premium</b><span>390 a 630 m²</span><em>R$ 799 mil</em></div><div class="st tp" data-s="3" style="--sd:0.30000000000000004s"><b>Água Especial</b><span>490 a 563 m²</span><em>R$ 1,729 mi</em></div><div class="st tp" data-s="3" style="--sd:0.4s"><b>Península</b><span>495 a 765 m²</span><em>R$ 2,029 mi</em></div></div>
+ <div class="abs conds2" style="left:128px;top:720px;width:1664px">
+  <div class="st " data-s="4" style="--sd:0.0s"><b>10%</b><span>ato</span></div><div class="st " data-s="4" style="--sd:0.1s"><b>2,5%</b><span>30 dias</span></div><div class="st " data-s="4" style="--sd:0.2s"><b>2,5%</b><span>60 dias</span></div><div class="st " data-s="4" style="--sd:0.30000000000000004s"><b>55%</b><span>72 mensais</span></div><div class="st " data-s="4" style="--sd:0.4s"><b>30%</b><span>6 reforços anuais</span></div><div class="st hl" data-s="5" style="--sd:0s"><b>72x</b><span>sem juros na obra</span></div>
+ </div>
+ <p class="abs disc" style="left:128px;top:960px"><span class="st " data-s="5" style="--sd:0.3s">Valores da tabela vigente, sujeitos a alteração sem aviso. Disponibilidade confirmada no plantão de vendas.</span></p>
+</section>
+<section class="slide quote" data-t="Decisão, estratégia e ação" data-tr="fade">
+ <img class="abs a" src="go-white.png" alt="Go Company 360°" style="left:200px;top:190px;width:330px">
+ <h2 class="abs qtext" style="left:196px;top:290px;width:1600px"><span class="ln"><span class="w" style="--d:.2s">No mercado imobiliário,</span></span><br><span class="ln"><span class="w" style="--d:.5s">vender não é <b class="sorte">sorte</b>,</span></span><br><span class="ln"><span class="w" style="--d:.8s">é fruto de <em>decisão</em>, <em>estratégia</em> e <em>ação</em>.</span></span></h2>
+ <div class="abs rule grow" style="left:200px;top:880px;--d:1.3s"></div>
+</section>
+<section class="slide" data-t="Obrigado, Passo Fundo" data-tr="iris">
+ <div class="bg kb" style="background-image:url(img/bg-boasvendas.jpg)"></div>
+ <div class="shade" style="background:linear-gradient(90deg,rgba(6,14,28,.96) 0%,rgba(10,26,52,.82) 50%,rgba(16,40,74,.45))"></div>
+ <div class="abs kick a" style="left:128px;top:200px">Torres Experience</div>
+ <h2 class="abs display" style="left:122px;top:250px;font-size:132px"><span class="ln"><span class="w" style="--d:.2s">Obrigado,</span></span><br><span class="ln"><span class="w" style="--d:.35s"><em>Passo Fundo</em>.</span></span></h2>
+ <p class="abs lead a" style="left:128px;top:570px;width:960px;font-size:38px;--d:.55s">Agora o convite é para vocês viverem a experiência de Torres.</p>
+ <div class="abs f" style="left:128px;top:700px;--d:.8s"><span class="igl"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor"/></svg>@ribeiras_torres_rs</span></div>
+ <div class="abs logos f" style="left:128px;top:830px;gap:48px;align-items:flex-end;--d:1s">
+  <img src="img/logo-ribeiras.png" alt="Ribeiras Coast Life" style="width:180px"><span class="vsep" style="height:104px"></span>
+  <div class="lg"><span class="lgl">Idealizadoras</span><div class="lgr"><img src="rdimer.svg" alt="R Dimer" style="width:200px"><img src="bloque-white.png" alt="Bloque" style="width:124px"></div></div>
+  <span class="vsep" style="height:104px"></span>
+  <div class="lg"><span class="lgl">Originadora</span><div class="lgr"><img src="go-white.png" alt="Go Company 360°" style="width:230px"></div></div>
+ </div>
+ <div class="abs qr a" style="left:1300px;top:210px;width:500px;height:500px;--d:.5s"><svg viewBox="0 0 29 29" shape-rendering="crispEdges" aria-label="QR code para espelho-ribeiras.pages.dev"><path fill="#1b2a44" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM15 1h1v1h-1zM18 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM11 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM1 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM9 11h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM28 12h1v1h-1zM4 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM0 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM0 17h1v1h-1zM3 17h1v1h-1zM8 17h1v1h-1zM10 17h1v1h-1zM12 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM9 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM25 18h1v1h-1zM28 18h1v1h-1zM0 19h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM3 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM28 20h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM16 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM23 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM9 26h1v1h-1zM12 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM28 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM19 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM26 28h1v1h-1z"/></svg></div>
+ <div class="abs a" style="left:1250px;top:740px;width:600px;text-align:center;--d:.7s"><div style="font-size:30px">Aponte a câmera e conheça o Ribeiras</div><div class="gold" style="font-size:22px;margin-top:12px;letter-spacing:.06em">espelho-ribeiras.pages.dev</div></div>
+</section>
+</div></div>
+<div id="prog"></div>
+<div id="bar">
+ <button id="prev" aria-label="Slide anterior">←</button><span id="num">1 / 28</span><button id="next" aria-label="Próximo slide">→</button>
+ <span id="stp"></span><span style="flex:1"></span><button id="idx" aria-label="Índice">Índice</button><button id="fs" aria-label="Tela cheia">Tela cheia</button>
+</div>
+<div id="menu"></div>
+<script>
+{
+const stage=document.getElementById('stage'),els=[...stage.querySelectorAll('.slide')],num=document.getElementById('num'),prog=document.getElementById('prog'),menu=document.getElementById('menu');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=-1,pt=null,st=null,step=0;const stp=document.getElementById('stp');
+function slideshow(s){clearInterval(st);const shots=[...s.querySelectorAll('.shot')],dots=[...s.querySelectorAll('.sdots b')];if(shots.length<2)return;let k=0;const set=()=>{shots.forEach((x,i)=>x.classList.toggle('on',i===k));dots.forEach((x,i)=>{x.classList.remove('on');if(i===k){x.getBoundingClientRect();x.classList.add('on')}})};set();if(!reduce)st=setInterval(()=>{k=(k+1)%shots.length;set()},3000)}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+menu.innerHTML=els.map((s,i)=>`<button type="button" data-go="${i}"><b>${i+1}</b>${esc(s.dataset.t)}</button>`).join('');
+els.forEach(s=>s.querySelectorAll('[data-n]').forEach(e=>e.dataset.end=e.textContent));
+function count(el,dl=650){
+ const end=+el.dataset.n,txt=el.dataset.end,t0=performance.now(),dur=1500;
+ const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=p<1?Math.round(end*e).toLocaleString('pt-BR'):txt;if(p<1)requestAnimationFrame(step)};
+ el.textContent='0';setTimeout(()=>requestAnimationFrame(step),dl);
+}
+function restart(s){s.classList.add('reset');s.getBoundingClientRect();s.classList.remove('reset')}
+function startVideo(s,v){
+ const sb=s.querySelector('.som'),ld=s.querySelector('.vload'),pb=s.querySelector('.vplay');
+ sb.hidden=true;pb.hidden=true;
+ try{v.currentTime=0}catch(e){}
+ const tryPlay=()=>{v.muted=false;v.play().then(()=>{pb.hidden=true}).catch(()=>{v.muted=true;sb.hidden=false;v.play().catch(()=>{pb.hidden=false})})};
+ if(v.readyState>=3){ld.hidden=true;tryPlay()}else{ld.hidden=false;v.load();v.addEventListener('canplay',()=>{ld.hidden=true;if(els[cur]===s)tryPlay()},{once:true})}
+}
+function wireVideo(v){
+ const s=v.closest('.slide'),ld=s.querySelector('.vload'),pb=s.querySelector('.vplay');
+ if(!ld)return;
+ v.addEventListener('waiting',()=>{if(els[cur]===s)ld.hidden=false});
+ v.addEventListener('playing',()=>{ld.hidden=true;pb.hidden=true});
+ v.addEventListener('pause',()=>{if(els[cur]===s&&!v.ended)pb.hidden=false});
+ v.addEventListener('ended',()=>{pb.hidden=false});
+}
+stage.querySelectorAll('.vid video').forEach(wireVideo);
+function nsteps(s){let m=0;s.querySelectorAll('[data-s]').forEach(e=>m=Math.max(m,+e.dataset.s));return m}
+function setStep(s,k,anim){step=k;
+ s.querySelectorAll('[data-s]').forEach(e=>{const on=+e.dataset.s<=k,was=e.classList.contains('in');e.classList.toggle('in',on);
+  if(on&&!was&&anim&&!reduce)e.querySelectorAll('[data-n]').forEach(x=>count(x,(parseFloat(getComputedStyle(e).getPropertyValue('--sd'))||0)*1000+150))});
+ s.querySelectorAll('[data-out]').forEach(e=>e.classList.toggle('out',+e.dataset.out<=k));
+ const m=nsteps(s);stp.innerHTML=m?Array.from({length:m},(_,i)=>`<b class="${i<k?'on':''}"></b>`).join(''):'';
+}
+function next(){const s=els[cur];if(step<nsteps(s))setStep(s,step+1,true);else go(cur+1)}
+function prev(){go(cur-1,true)}
+function go(n,full){
+ n=Math.max(0,Math.min(els.length-1,n));if(n===cur)return;
+ els.forEach(s=>s.classList.remove('prev'));
+ if(cur>=0){const o=els[cur];o.classList.remove('on');o.classList.add('prev');o.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});clearTimeout(pt);pt=setTimeout(()=>o.classList.remove('prev'),1400)}
+ cur=n;const s=els[n];restart(s);s.classList.add('on');slideshow(s);
+ if(!reduce)s.querySelectorAll('[data-n]').forEach(e=>{if(!e.closest('[data-s]'))count(e)});
+ setStep(s,full?nsteps(s):0,false);
+ s.querySelectorAll('.bgv').forEach(x=>{try{x.currentTime=0}catch(e){}x.play().catch(()=>{})});
+ const v=s.querySelector('video:not(.bgv)');
+ if(v)startVideo(s,v);
+ const nv=els[n+1]&&els[n+1].querySelector('video');if(nv)nv.preload='auto';
+ num.textContent=(n+1)+' / '+els.length;prog.style.width=((n+1)/els.length*100)+'%';
+ [...menu.children].forEach((b,i)=>b.classList.toggle('cur',i===n));
+ try{history.replaceState(null,'','#s'+(n+1))}catch(e){}
+}
+stage.addEventListener('click',e=>{
+ const sm=e.target.closest('.som');if(sm){const v=sm.parentNode.querySelector('video');v.muted=false;v.play().catch(()=>{});sm.hidden=true;return}
+ const vs=e.target.closest('.vid');if(vs){const v=vs.querySelector('video');if(v.paused){v.play().catch(()=>{})}else{v.pause()}}
+});
+menu.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);menu.classList.remove('open')}});
+document.getElementById('idx').onclick=()=>menu.classList.toggle('open');
+document.getElementById('prev').onclick=prev;
+document.getElementById('next').onclick=next;
+document.getElementById('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{
+ if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+ else if(e.key==='Home')go(0);else if(e.key==='End')go(els.length-1);
+ else if(e.key==='Escape')menu.classList.remove('open');
+ else if(e.key==='f'||e.key==='F')document.getElementById('fs').click();
+});
+document.getElementById('view').addEventListener('click',e=>{if(e.target.closest('a,button,.som,.vid'))return;e.clientX>innerWidth*.35?next():prev()});
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;document.body.classList.add('touch')},{passive:true});
+addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)dx<0?next():prev();tx=null},{passive:true});
+function fit(){stage.style.setProperty('--s',Math.min(innerWidth/1920,innerHeight/1080))}
+addEventListener('resize',fit);fit();
+const h=parseInt((location.hash.match(/^#s(\d+)$/)||[])[1]);go(h>0?h-1:0);
+}
+</script>
+</body>
+</html>

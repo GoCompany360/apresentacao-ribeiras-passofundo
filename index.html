@@ -256,7 +256,7 @@ em{font-family:var(--ff);font-style:normal;font-weight:inherit;color:var(--gold)
 .reset,.reset *{animation:none!important}
 /* controles */
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:10px 14px;opacity:0;transition:opacity .4s;z-index:10;background:linear-gradient(transparent,rgba(5,8,14,.75))}
-#view:hover~#bar,#bar:hover,#bar:focus-within,body.touch #bar{opacity:1}
+body.nearbar #bar,#bar:hover,#bar:focus-within,body.touch #bar{opacity:1}
 #bar button{font:500 14px var(--ff);color:var(--cream);background:rgba(17,31,53,.85);border:1px solid rgba(200,173,127,.5);border-radius:6px;min-width:44px;height:40px;padding:0 12px;cursor:pointer}
 #bar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #num{font-size:14px;min-width:74px;text-align:center}
@@ -435,11 +435,12 @@ em{font-family:var(--ff);font-style:normal;font-weight:inherit;color:var(--gold)
  </div>
 </section>
 <section class="slide" data-t="Uma nova centralidade" data-tr="zoom">
- <div class="bg kb" style="background-image:url(img/centralidade.jpg);background-position:left center"></div>
- <div class="shade" style="background:linear-gradient(270deg,rgba(11,22,38,.98) 0%,rgba(11,22,38,.96) 40%,rgba(11,22,38,.55) 50%,rgba(11,22,38,0) 62%)"></div>
- <div class="abs" style="left:1100px;top:200px;width:700px">
+ <div class="abs" style="left:0;top:0;width:1120px;height:1080px;background:url(img/centralidade.jpg) center/cover no-repeat"></div>
+ <div class="abs" style="left:1120px;top:0;right:0;height:1080px;background:#16223a"></div>
+ <div class="abs" style="left:1060px;top:0;width:60px;height:1080px;background:linear-gradient(90deg,rgba(22,34,58,0),#16223a)"></div>
+ <div class="abs" style="left:1200px;top:190px;width:620px">
   <div class="kick a">O bairro</div>
-  <h2 class="display a" style="--d:.15s;font-size:104px">Uma nova <em>centralidade</em>.</h2>
+  <h2 class="display a" style="--d:.15s;font-size:86px;margin-top:22px">Uma nova <em>centralidade</em>.</h2>
   <div class="mega a" style="--d:.35s;margin-top:26px">140<small> ha+</small></div>
   <div class="rows">
    <div class="row a" style="--d:.55s"><b>Golf Club</b><span>100.000 m²</span></div>
@@ -872,6 +873,11 @@ function fit(){stage.style.setProperty('--s',Math.min(innerWidth/1920,innerHeigh
 addEventListener('resize',fit);fit();
 const h=parseInt((location.hash.match(/^#s(\d+)$/)||[])[1]);go(h>0?h-1:0);
 }
+</script>
+<script>
+(function(){var t;function hide(){document.body.classList.remove('nearbar')}
+document.addEventListener('mousemove',function(e){var near=e.clientY>window.innerHeight-90;document.body.classList.toggle('nearbar',near);clearTimeout(t);if(near)t=setTimeout(function(){if(!document.querySelector('#bar:hover'))hide()},2500)});
+document.addEventListener('mouseleave',hide);})();
 </script>
 </body>
 </html>
